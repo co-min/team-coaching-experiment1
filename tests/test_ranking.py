@@ -22,6 +22,7 @@ from psychopy import core, visual
 
 from config import ranking as R
 from config import settings as S
+from config.ranking_strings import rt
 from recording.ranking_writers import EVENT_FIELDS, RANKING_FIELDS
 from recording.stimuli_loader import load_stimuli
 from task.forced_first import attach_forced_first
@@ -554,19 +555,21 @@ class TestP1Conditions(unittest.TestCase):
                 order, _ = _true_order(ATTRS, group_index, SCHEDULE[block_index])
                 self.assertEqual('>'.join(order), baseline)
 
-    def test_only_the_level_is_shown(self):
-        env = SimpleNamespace(stim=STIM)
+    def test_only_the_levels_are_shown(self):
+        env = SimpleNamespace(stim=STIM, attrs=ATTRS)
         for block_index, (_, expected) in P1.items():
             group = tuple(STIM.animal_groups[block_index])
             roles = role_map(group, STIM.char_code)
             spec = RankingSpec('t', 'counterfactual', block_index, S.BLOCK_PHASES[block_index], group, roles)
             for probe, (kind, target, value, before, after, *_) in zip(
                     block_probes(block_index, block_conditions(block_index)), expected):
-                display, level = change_display(env, spec, probe.change)
+                display, level_from, level = change_display(env, spec, probe.change)
                 original = (ATTRS.competence[target[0]][SCHEDULE[block_index]] if kind == 'competence'
                             else ATTRS.synergy[target])
                 self.assertEqual(change_level(STIM, Change(kind, target, original, probe.change.domain))[0], before)
-                self.assertEqual(level, after)
+                self.assertEqual((level_from, level), (before, after))
+                self.assertIn(rt(f"level_{before}"), display.text)
+                self.assertIn(rt(f"level_{after}"), display.text)
                 self.assertEqual(list(display.animals), [roles[r] for r in target])
                 self.assertNotIn(str(value), display.text)
                 self.assertNotIn(str(original), display.text)
@@ -846,10 +849,10 @@ class TestP1Screen(ScreenBase):
             self.assertEqual(baseline_row['presentation_pos'], str(position))
             self.assertEqual(baseline_row['true_order'].replace('|', '>'), P1[block_index][0])
             roles = role_map(STIM.animal_groups[block_index], STIM.char_code)
-            for pos, (kind, target, value, _, level, _, revised, _) in enumerate(P1[block_index][1], start=1):
+            for pos, (kind, target, value, before, level, _, revised, _) in enumerate(P1[block_index][1], start=1):
                 row = recs[f"b{block_index}_probe{pos}_{kind}"]
-                self.assertEqual((row['change_roles'], row['change_value'], row['change_level']),
-                                 ('+'.join(target), str(value), level))
+                self.assertEqual((row['change_roles'], row['change_value'], row['change_level_from'],
+                                  row['change_level']), ('+'.join(target), str(value), before, level))
                 self.assertEqual(row['change_animals'], '+'.join(roles[r] for r in target))
                 self.assertEqual(row['initial_ranking'], baseline_row['final_ranking'])
                 self.assertEqual(row['true_order'].replace('|', '>'), revised)

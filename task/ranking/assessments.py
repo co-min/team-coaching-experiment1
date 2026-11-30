@@ -161,9 +161,11 @@ def _shuffled(env: RankingEnv, spec: RankingSpec) -> List[RankItem]:
     return items
 
 
-def _save(env: RankingEnv, result: RankingResult, change_level: Optional[str] = None) -> RankingResult:
+def _save(env: RankingEnv, result: RankingResult, change_level: Optional[str] = None,
+          change_level_from: Optional[str] = None) -> RankingResult:
     """결과를 기록으로 바꿔 파일에 씁니다 (JSON + rankings.csv + ranking_events.csv)."""
-    record, events = build_ranking_record(result, env.attrs, env.subject_id, env.session_id, change_level)
+    record, events = build_ranking_record(result, env.attrs, env.subject_id, env.session_id, change_level,
+                                          change_level_from)
     save_ranking(env.subject_dir, record, events)
     return result
 
@@ -187,22 +189,29 @@ def change_level(stim: StimulusSet, change: Change) -> tuple:
     return stim.synergy_level(change.value), stim.synergy_color[change.value]
 
 
+def original_level(stim: StimulusSet, attrs: Attributes, change: Change) -> tuple:
+    """가상 변화 "전" 값의 단계: (단계 이름, 색). change_level 과 같은 규칙."""
+    return change_level(stim, replace(change, value=attrs.value_of(change)))
+
+
 def change_display(env: RankingEnv, spec: RankingSpec, change: Change) -> tuple:
-    """가상 변화를 화면에 보여 줄 정보: (ChangeDisplay, 단계 이름).
+    """가상 변화를 화면에 보여 줄 정보: (ChangeDisplay, 원래 단계 이름, 새 단계 이름).
 
     역할 코드를 동물 이름으로 바꾸고, 참가자용 문장을 만듭니다.
     """
+    level_from, color_from = original_level(env.stim, env.attrs, change)
     level, color = change_level(env.stim, change)
 
     animals = []
     for role in change.roles:
         animals.append(spec.roles[role])
 
+    old, new = rt(f"level_{level_from}"), rt(f"level_{level}")
     if change.kind == 'competence':
-        text = rt("change_competence", domain=domain_label(change.domain), level=rt(f"level_{level}"))
+        text = rt("change_competence", domain=domain_label(change.domain), old=old, new=new)
     else:
-        text = rt("change_synergy", level=rt(f"level_{level}"))
-    return ChangeDisplay(change.kind, animals, color, text), level
+        text = rt("change_synergy", old=old, new=new)
+    return ChangeDisplay(change.kind, animals, color_from, color, text), level_from, level
 
 
 # ── 진입점 ────────────────────────────────────────────────────────────────────
@@ -274,7 +283,7 @@ def _run_probe(env: RankingEnv, baseline_spec: RankingSpec, probe: Probe, origin
     spec = replace(baseline_spec, ranking_id=f"b{baseline_spec.block_index}_probe{probe.position}_{probe.change.kind}",
                    ranking_type='counterfactual', probe_pos=probe.position, change=probe.change)
 
-    display, level = change_display(env, spec, probe.change)
+    display, level_from, level = change_display(env, spec, probe.change)
     change_screen = show_change_screen(env.win, env.global_clock, env.source, display, probe.domain)
     if change_screen['aborted']:
         return None
@@ -288,5 +297,5 @@ def _run_probe(env: RankingEnv, baseline_spec: RankingSpec, probe: Probe, origin
     if reset is not None:
         revised.reset_onset_global = _rounded(reset['onset'])
         revised.reset_rt = reset['rt']
-    _save(env, revised, change_level=level)
+    _save(env, revised, change_level=level, change_level_from=level_from)
     return revised

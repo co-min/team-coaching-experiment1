@@ -47,8 +47,9 @@ class ChangeDisplay:
     """가상 변화 하나 중 참가자에게 보이는 부분 (역할 코드는 없음)."""
     kind:    str              # 'competence' | 'synergy'
     animals: Sequence[str]    # 바뀌는 동물 이름 (1마리 또는 2마리)
+    color_from: str           # 원래 단계의 색
     color:   str              # 새 단계의 색: competence 는 테두리, synergy 는 아래 막대
-    text:    str              # 예: "이 동물의 요리 실력이 높아진다면?"
+    text:    str              # 예: "이 동물의 요리 실력이 '낮음'에서 '높음'으로 바뀐다면?"
 
 
 def key_names(key_map=R.RANKING_KEYS) -> Dict[str, str]:
@@ -146,7 +147,7 @@ class RankingView:
         """화면에 쓰는 PsychoPy 자극을 한 번만 만들어 둡니다 (매 프레임 만들면 느림)."""
         W, H = self.W, self.H
         header_y = self._top + self.card_h / 2 + H * 0.035
-        text_height = max(int(H * 0.026), 16)
+        text_height = max(int(H * 0.026 * R.TEXT_SCALE), 16)
 
         # 카드 그리기용: 동물 이미지, 팀의 '+' 표시, 카드 배경, 카드 테두리
         self.images = {}
@@ -326,7 +327,7 @@ class RankingView:
 # ── 가상 변화 ─────────────────────────────────────────────────────────────────
 
 class ChangePanel:
-    """가상 변화 패널: 바뀌는 동물 이미지 + 새 단계의 색 + 설명 문장.
+    """가상 변화 패널: [원래 단계의 색] → [새 단계의 색] 으로 놓인 동물 이미지 + 설명 문장.
 
     색은 학습 과제와 같은 색 규칙을 따릅니다.
         competence : 동물 이미지 둘레의 색 테두리 (phase 1 에서 본 것과 같음)
@@ -343,12 +344,20 @@ class ChangePanel:
         W, H = (int(v) for v in win.size)
         center_x, center_y = center
         image_size = int(H * 0.15 * scale)
-        text_height = max(int(H * 0.028 * scale), 14)
+        if change.kind == 'synergy':
+            # 원래·변화 후 두 쌍(이미지 4장)이 나란히 놓이므로 작게
+            image_size = int(image_size * 0.65)
+        text_height = max(int(H * 0.028 * scale * R.TEXT_SCALE), 14)
         gap = int(image_size * 0.25)
         if len(change.animals) == 1:
-            image_xs = [center_x]
+            offsets = [0]
+            group_w = image_size + 10
         else:
-            image_xs = [center_x - (image_size + gap) / 2, center_x + (image_size + gap) / 2]
+            offsets = [-(image_size + gap) / 2, (image_size + gap) / 2]
+            group_w = 2 * image_size + gap + 20
+        # 원래(왼쪽)와 변화 후(오른쪽) 묶음의 중심, 그 사이에 화살표
+        group_dx = (group_w + image_size * 0.7) / 2
+        groups = ((center_x - group_dx, change.color_from), (center_x + group_dx, change.color))
         image_y = center_y + image_size * 0.35
 
         # 그리는 순서대로 담습니다 (뒤에 담은 것이 위에 그려짐).
@@ -358,18 +367,21 @@ class ChangePanel:
                                               color=R.TITLE_COLOR,
                                               pos=(center_x, image_y + image_size * 0.5 + text_height * 2),
                                               units='pix', bold=True))
-        if change.kind == 'synergy':
-            bar_width = 2 * image_size + gap + 20
-            self.stims.append(visual.Rect(win, width=bar_width, height=int(H * 0.05 * scale), units='pix',
-                                          pos=(center_x, image_y - image_size * 0.5 - H * 0.03 * scale),
-                                          fillColor=change.color, lineColor=None))
-        for animal, x in zip(change.animals, image_xs):
-            self.stims.append(visual.ImageStim(win, image=animal_image(animal), size=(image_size, image_size),
-                                               pos=(x, image_y), units='pix'))
-            if change.kind == 'competence':
-                self.stims.append(visual.Rect(win, width=image_size + 10, height=image_size + 10, pos=(x, image_y),
-                                              units='pix', lineWidth=int(14 * scale), lineColor=change.color,
-                                              fillColor=None))
+        for group_x, color in groups:
+            if change.kind == 'synergy':
+                self.stims.append(visual.Rect(win, width=group_w, height=int(H * 0.05 * scale), units='pix',
+                                              pos=(group_x, image_y - image_size * 0.5 - H * 0.03 * scale),
+                                              fillColor=color, lineColor=None))
+            for animal, offset in zip(change.animals, offsets):
+                x = group_x + offset
+                self.stims.append(visual.ImageStim(win, image=animal_image(animal), size=(image_size, image_size),
+                                                   pos=(x, image_y), units='pix'))
+                if change.kind == 'competence':
+                    self.stims.append(visual.Rect(win, width=image_size + 10, height=image_size + 10,
+                                                  pos=(x, image_y), units='pix', lineWidth=int(14 * scale),
+                                                  lineColor=color, fillColor=None))
+        self.stims.append(visual.TextStim(win, text='→', font=S.FONT, height=int(image_size * 0.4), color='white',
+                                          pos=(center_x, image_y), units='pix', bold=True))
 
         # 위쪽 기준(anchorVert='top')으로 두어, 문장이 두 줄이 되면 아래로 늘어나게 합니다.
         text_y = image_y - image_size * 0.5 - H * 0.08 * scale
@@ -403,7 +415,7 @@ def change_screen_stims(win, change: ChangeDisplay, domain: Optional[str], conti
 def reset_screen_stims(win, domain: Optional[str], continue_key: str) -> List:
     """두 probe 사이의 안내: 앞의 가상 변화는 더 이상 적용되지 않음."""
     W, H = (int(v) for v in win.size)
-    text_height = max(int(H * 0.032), 16)
+    text_height = max(int(H * 0.032 * R.TEXT_SCALE), 16)
     stims: List = [
         visual.TextStim(win, text=rt("reset_title"), font=S.FONT, height=text_height, color=R.TITLE_COLOR,
                         pos=(0, H * 0.16), units='pix', bold=True),
@@ -420,5 +432,5 @@ def _continue_stim(win, continue_key: str) -> visual.TextStim:
     """화면 아래 "[키]를 눌러 계속"."""
     H = int(win.size[1])
     return visual.TextStim(win, text=rt("change_continue", key=continue_key), font=S.FONT,
-                           height=max(int(H * 0.026), 16), color='white', pos=(0, -H * 0.5 + H * 0.055),
+                           height=max(int(H * 0.026 * R.TEXT_SCALE), 16), color='white', pos=(0, -H * 0.5 + H * 0.055),
                            units='pix')

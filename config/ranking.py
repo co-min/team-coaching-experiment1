@@ -90,6 +90,11 @@ KEY_DISPLAY = {
 RANKING_MAX_TIME   = None   # seconds per ranking screen; None = no deadline
 CONFIRM_FEEDBACK_S = 0.5    # confirmed ranking stays on screen this long (no input)
 
+# ─── Text size ───────────────────────────────────────────────────────────────
+# Multiplies every text height on the ranking / change / reset screens
+# (task/ranking/view.py). 1.0 = original size.
+TEXT_SCALE = 1.2
+
 # ─── Colours ─────────────────────────────────────────────────────────────────
 # Red / yellow / green are reserved for the competence & synergy hints
 # (low / medium / high), so the ranking UI stays neutral.

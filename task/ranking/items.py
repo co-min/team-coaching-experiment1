@@ -128,6 +128,12 @@ class Attributes:
         summed_competence = self.competence[first_role][domain] + self.competence[second_role][domain]
         return pair_synergy * summed_competence
 
+    def value_of(self, change: Change) -> float:
+        """change 가 바꾸는 속성의 (변화 전) 값."""
+        if change.kind == 'competence':
+            return self.competence[change.roles[0]][change.domain]
+        return self.synergy[change.roles]
+
     def with_change(self, change: Change) -> 'Attributes':
         """change 를 적용한 "새" Attributes 를 돌려줍니다.
 

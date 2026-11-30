@@ -72,7 +72,8 @@ def _identity_fields(result: RankingResult, subject_id: str, session_id: Optiona
     }
 
 
-def _change_fields(result: RankingResult, change_level: Optional[str]) -> Dict[str, Any]:
+def _change_fields(result: RankingResult, change_level: Optional[str],
+                   change_level_from: Optional[str]) -> Dict[str, Any]:
     """가상 변화 정보. 가상 변화가 없는 순위(baseline 등)는 모두 None."""
     spec = result.spec
     change = spec.change
@@ -86,6 +87,7 @@ def _change_fields(result: RankingResult, change_level: Optional[str]) -> Dict[s
             "change_animals": '+'.join(changed_animals),
             "change_domain":  change.domain,
             "change_value":   change.value,
+            "change_level_from": change_level_from,
             "change_level":   change_level,
             "change_onset":   result.change_onset_global,
             "change_rt":      result.change_rt,
@@ -98,6 +100,7 @@ def _change_fields(result: RankingResult, change_level: Optional[str]) -> Dict[s
         "change_animals": None,
         "change_domain":  None,
         "change_value":   None,
+        "change_level_from": change_level_from,
         "change_level":   change_level,
         "change_onset":   result.change_onset_global,
         "change_rt":      result.change_rt,
@@ -237,13 +240,15 @@ def _ground_truth(result: RankingResult, attrs: Attributes) -> Dict[str, float]:
 # ── 진입점 ────────────────────────────────────────────────────────────────────
 
 def build_ranking_record(result: RankingResult, attrs: Attributes, subject_id: str,
-                         session_id: Optional[str] = None, change_level: Optional[str] = None
+                         session_id: Optional[str] = None, change_level: Optional[str] = None,
+                         change_level_from: Optional[str] = None
                          ) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
     """순위 화면 하나의 (기록 한 줄, 이벤트 행 목록)을 만듭니다.
 
     result       : flow.py 가 돌려준 결과
     attrs        : 원래(가상 변화 전) 속성값
     change_level : 가상 변화의 새 단계 이름 ('low' / 'mid' / 'high'), 없으면 None
+    change_level_from : 가상 변화 전 단계 이름, 없으면 None
     반환          : (record, events)
                    record : rankings.csv 한 줄
                    events : ranking_events.csv 의 행들. 각 행 앞에 식별 열을 붙임
@@ -264,7 +269,7 @@ def build_ranking_record(result: RankingResult, attrs: Attributes, subject_id: s
     # 섹션 순서 = 출력 열 순서
     record: Dict[str, Any] = {}
     record.update(_identity_fields(result, subject_id, session_id))
-    record.update(_change_fields(result, change_level))
+    record.update(_change_fields(result, change_level, change_level_from))
     record.update(_timing_fields(result, presses))
     record.update(_behavior_fields(result, presses))
     record.update(_revision_fields(result, initial_keys, final_keys))
