@@ -7,7 +7,8 @@ draw_* 메서드는 넘겨받은 상태 객체(state.py)를 "보이는 그대로
 
 화면 배치 (단위 pix, 원점 = 화면 중앙, 모든 크기는 win.size 에 비례)
 
-    [domain]          prompt (2줄)
+                         [domain]
+                       prompt (2줄)
 
         나의 순위                 선택지              ← sequential (차례로 고르기)
      1위 [ card ]               [ card ]
@@ -74,10 +75,10 @@ def domain_label(domain: Optional[str]) -> str:
 
 
 def _domain_image_stim(win, domain: str) -> visual.ImageStim:
-    """화면 왼쪽 위 구석에 놓는 도메인 아이콘."""
-    W, H = (int(v) for v in win.size)
-    icon_size = int(H * 0.12)
-    position = (-W * 0.5 + icon_size * 0.5 + W * 0.04, H * 0.5 - icon_size * 0.5 - H * 0.03)
+    """화면 위쪽 가운데 (안내 문장 위) 에 놓는 도메인 아이콘."""
+    H = int(win.size[1])
+    icon_size = int(H * 0.10)
+    position = (0, H * 0.5 - icon_size * 0.5 - H * 0.03)
     return visual.ImageStim(win, image=domain_image(domain), size=(icon_size, icon_size), units='pix',
                             pos=position)
 
@@ -90,7 +91,7 @@ class RankingView:
     win       : PsychoPy 창
     n_items   : 대상(팀) 수 (= 줄 수)
     animals   : 이 블록의 동물들 (이미지를 미리 불러 둠)
-    domain    : 왼쪽 위 아이콘으로 보여 줄 도메인 (없으면 None)
+    domain    : 위쪽 가운데 아이콘으로 보여 줄 도메인 (없으면 None)
     prompt    : 맨 위 안내 문장
     mode      : 'sequential' 또는 'revised' (오른쪽 열의 위치·내용이 다름)
     change    : revised 화면 오른쪽에 보여 줄 가상 변화
@@ -115,8 +116,8 @@ class RankingView:
         """줄 위치, 카드·이미지 크기, 두 열의 x 위치를 계산해 self 에 저장합니다."""
         W, H = self.W, self.H
 
-        # 줄들이 들어갈 세로 구간 (위쪽은 안내 문장, 아래쪽은 키 안내 자리를 비워 둠)
-        top = H * 0.5 - H * 0.27
+        # 줄들이 들어갈 세로 구간 (위쪽은 도메인 아이콘·안내 문장, 아래쪽은 키 안내 자리를 비워 둠)
+        top = H * 0.5 - H * 0.34
         bottom = -H * 0.5 + H * 0.15
         self._top = top
 
@@ -166,7 +167,7 @@ class RankingView:
         if domain:
             self.domain_img = _domain_image_stim(win, domain)
         self.prompt = visual.TextStim(win, text=prompt, font=S.FONT, height=int(text_height * 1.15), color='white',
-                                      pos=(0, H * 0.5 - H * 0.095), wrapWidth=W * 0.70, alignText='center',
+                                      pos=(0, H * 0.5 - H * 0.185), wrapWidth=W * 0.70, alignText='center',
                                       units='pix', bold=True)
         self.header_rank = visual.TextStim(win, text=rt("rank_header_ranking"), font=S.FONT, height=text_height,
                                            color=R.DIM_TEXT_COLOR, pos=(self.rank_x, header_y), units='pix')
@@ -405,7 +406,7 @@ def change_screen_stims(win, change: ChangeDisplay, domain: Optional[str], conti
     반환          : 순서대로 draw() 하면 되는 자극 목록
     """
     W, H = (int(v) for v in win.size)
-    stims: List = [ChangePanel(win, change, center=(0, H * 0.08), scale=1.4, wrap=0.7)]
+    stims: List = [ChangePanel(win, change, center=(0, H * 0.04), scale=1.4, wrap=0.7)]
     if domain:
         stims.append(_domain_image_stim(win, domain))
     stims.append(_continue_stim(win, continue_key))
