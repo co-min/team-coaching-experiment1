@@ -1,5 +1,9 @@
 # Counterfactual probe configuration: P1 selected
 
+> **Superseded 2026-12-01** by the Overall-balanced configuration (`overall_balanced/README.md`). P1 was chosen
+> for the previous synergy table (B+C = 0.8, B+D = 1.4). The table now has B+C = 1.4 and B+D = 0.8, so P1's ground
+> truths and the checks in `export_proposals.py` against the stimulus tables no longer hold. Kept as a record.
+
 Status: P1 selected as the final configuration (2026-11-25). The stimulus tables
 (`competence_d3.csv`, synergy table) are unchanged. The 12 P1 conditions are now in the task as
 `PROBE_CONDITIONS` in `config/ranking.py` (role codes and new values, looked up by original block ID;

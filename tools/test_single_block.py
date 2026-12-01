@@ -18,7 +18,7 @@ Test-only differences from main.py
     - output: data/test_single_block/block{N}_{session}/sub-{id}/  (never data/sub-{id}/)
     - the ranking runs after the end estimate, which main.py does not do yet
 
-The probes use the block's P1 conditions (config/ranking.py PROBE_CONDITIONS, looked up
+The probes use the block's Overall-balanced conditions (config/ranking.py PROBE_CONDITIONS, looked up
 by original block ID); the run prints each change with the block's animals and the level shown.
 
 Usage (from the project root)
@@ -109,7 +109,7 @@ def _save_test_note(subject_dir, args, session_id, conditions, report) -> None:
         "counterbalancing": "bypassed (presentation_pos 0, counterbalance_group empty)",
         "labjack": args.labjack,
         "neon": args.neon,
-        "probe_conditions_status": "P1",
+        "probe_conditions_status": "overall_balanced",
         "probe_conditions_used": {kind: {"roles": list(c.roles), "value": c.value}
                                   for kind, c in conditions.items()},
         "probe_conditions": report[1:],

@@ -1,0 +1,7 @@
+config,selected,kendall_competence_by_block,kendall_synergy_by_block,within_block_c_minus_s,sum_abs_within_block_diff,total_kendall_competence,total_kendall_synergy,global_difference,high_to_low_of_12,high_to_low_competence_of_6,high_to_low_synergy_of_6,high_to_low_phase_1_of_6,high_to_low_phase_2_of_6,blocks_opposite_direction,min_robustness,value_dependent_probes_lt_75pct,new_near_ties,inherited_near_ties,extreme_reversals,repeated_manipulations
+Distance-matched,0,2 3 2 2 1 1,2 2 2 2 2 1,+0 +1 +0 +0 -1 +0,2,11,11,0,6,4,2,3,3,4,0.133,3,4,13,0,cooking competence D; cooking synergy A+D
+Global-balance,0,2 3 3 2 1 1,2 2 2 3 2 1,+0 +1 +1 -1 -1 +0,4,12,12,0,6,3,3,3,3,6,0.133,2,4,10,0,cooking competence D
+Direction-balanced,0,6 4 3 2 4 1,5 2 2 3 2 1,+1 +2 +1 -1 +2 +0,7,20,15,5,6,3,3,3,3,6,0.8,0,0,10,1,repairing competence B
+Robustness-focused,0,2 4 1 2 4 1,2 2 1 3 2 2,+0 +2 +0 -1 +2 -1,6,14,12,2,6,4,2,3,3,6,0.8,0,0,10,0,cooking competence D; repairing competence B; tennis competence B
+Repetition-reduced,0,2 4 3 2 4 1,2 2 2 3 2 1,+0 +2 +1 -1 +2 +0,6,16,12,4,6,4,2,3,3,6,0.8,0,0,10,0,cooking competence D; repairing competence B
+Overall-balanced,1,2 4 1 2 4 1,2 2 1 3 2 2,+0 +2 +0 -1 +2 -1,6,14,12,2,6,4,2,3,3,6,0.8,0,0,10,0,cooking competence D; repairing competence B; tennis competence B

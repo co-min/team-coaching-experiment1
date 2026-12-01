@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiment 1 counterfactual probes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- Template for analysis/counterfactual/export_overall_balanced.py. The exporter replaces the DATA
+     placeholder with the stimulus tables, feedback scores, probe orders and block orders read from the repo. -->
+<style>
+/* Instrument control panel for probe selection: steel panels, black ink, alarm red marks change.
+   Sticky section strip; full-width bands; tables in scroll wrappers; stacks below 600px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#23282d);--panel2:light-dark(#eef1f3,#1d2125);
+--ink:light-dark(#0b0d0f,#eef1f3);--mute:light-dark(#4a535b,#a3adb6);--line:light-dark(#b9c2ca,#3a4249);
+--red:light-dark(#d01f12,#ff5a4d);--comp:light-dark(#0b0d0f,#eef1f3);--syn:light-dark(#d01f12,#ff5a4d);
+--ok:light-dark(#1d6b3a,#62c98a);--warn:light-dark(#8a5a00,#f0b445);--hi:light-dark(#fde2df,#4a1f1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:28px;margin-top:0}h3{font-size:18px;margin:1.2em 0 .5em}
+p{max-width:72ch;margin:.4em 0 .9em}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band.alt{background:var(--panel2)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:17px;color:var(--mute)}
+nav.scroll{position:sticky;top:0;z-index:5;display:flex;gap:4px;padding:8px max(5vw,16px);background:var(--panel);border-bottom:1px solid var(--line);white-space:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:6px;font-weight:500;font-size:14px}
+nav a:hover,nav a:focus-visible{background:var(--bg)}
+nav label{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:14px;flex:none;padding-left:12px}
+@media(max-width:900px){nav.scroll{position:static}}
+pre,.scroll{overflow-x:auto}
+html{scroll-padding-top:64px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:24px 0}
+.kpi{background:var(--bg);padding:14px 16px}.kpi b{display:block;font:700 clamp(24px,3vw,32px)/1.1 "Inter Tight",sans-serif}.kpi span{font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--panel2);position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.sel td{background:var(--hi)}tbody tr[data-id]{cursor:pointer}tbody tr[data-id]:hover td{background:var(--panel2)}
+.lv{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:10px;margin-left:6px;border:1px solid var(--line)}
+.lv.High{background:var(--ink);color:var(--bg);border-color:var(--ink)}.lv.Medium{background:var(--panel)}.lv.Low{background:transparent;border-style:dashed}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:4px;margin:1px 2px 1px 0;white-space:nowrap;border:1px solid var(--line)}
+.tag.bad{border-color:var(--red);color:var(--red)}.tag.warn{border-color:var(--warn);color:var(--warn)}.tag.good{border-color:var(--ok);color:var(--ok)}
+.tag.C{background:var(--comp);color:var(--bg);border-color:var(--comp)}.tag.S{background:var(--syn);color:#fff;border-color:var(--syn)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:8px;padding:16px;background:var(--bg)}
+.formula{font:600 20px/1.4 "Inter Tight",sans-serif;padding:14px 16px;background:var(--panel);border-radius:8px;display:inline-block}
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:12px 0 16px}
+.controls label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px}
+select,input[type=number]{font:16px Inter,sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+input[type=number]{width:90px}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--red)}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.fig{position:relative;min-height:380px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.bars .row{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:14px;margin:3px 0}
+.bars .bar{height:16px;background:var(--panel);border-radius:2px}.bars .bar i{display:block;height:100%;background:var(--ink);border-radius:2px}
+.gap{font-size:12px;color:var(--mute);padding-left:3.6em;margin:-1px 0}.gap.nt{color:var(--red);font-weight:600}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.metrics div{background:var(--panel2);padding:8px 10px;border-radius:6px;font-size:13px}.metrics b{display:block;font-size:18px;font-family:"Inter Tight",sans-serif}
+.strip{display:flex;height:34px;border:1px solid var(--line);border-radius:4px;overflow:hidden;position:relative;margin:8px 0 4px}
+.strip div{height:100%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;border-right:1px solid var(--bg);overflow:hidden;white-space:nowrap}
+.strip .mk{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--red)}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.nw{white-space:nowrap}
+.note{font-size:13px;color:var(--mute)}
+.rec{border:2px solid var(--ink);border-radius:10px;padding:clamp(16px,3vw,28px)}
+ul{padding-left:1.2em;max-width:80ch}li{margin:.25em 0}
+.cmp td:first-child{font-weight:600;white-space:nowrap}
+.cmp th.recc{background:var(--ink);color:var(--bg)}
+td.fb{font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Experiment 1 counterfactual probes: Overall-balanced is in the task</h1>
+<p class="lede">All 12 probes come from the current stimulus tables (synergy B+C = 1.4, B+D = 0.8). Ground-truth rankings use exact latent performance. Next to them are the 10–60 feedback scores participants actually saw during learning, and every probe is listed in the counterbalanced presentation order the task uses.</p>
+<div class="kpis" id="kpis"></div>
+</div></header>
+<nav class="scroll" aria-label="Sections">
+<a href="#tables">Latent tables</a><a href="#baseline">Baseline</a><a href="#order">Presentation order</a><a href="#explorer">Candidates</a><a href="#beforeafter">Before / after</a><a href="#sensitivity">Value sensitivity</a><a href="#configs">Configurations</a><a href="#recommend">Selected set</a>
+<label for="thr">Near-tie threshold <input type="number" id="thr" value="0.5" step="0.05" min="0" max="5"></label>
+</nav>
+
+<section class="band" id="tables"><div class="wrap">
+<h2>Latent tables</h2>
+<div class="grid2">
+<div><h3>Individual competence (domain-specific)</h3><div class="scroll"><table id="ctab"></table></div>
+<p class="note">Levels: Low 1.0 ≤ C &lt; 3.0, Medium 3.0 ≤ C &lt; 6.0, High 6.0 ≤ C ≤ 9.0. Only High and Low cells are eligible for High-to-Low or Low-to-High probes.</p></div>
+<div><h3>Pairwise synergy (domain-independent)</h3><div class="scroll"><table id="stab"></table></div>
+<p class="note">Levels: Low 0.8, Medium 1.0, High 1.4. Eligible synergy probes: AC, BC (High→0.8) and AD, BD (Low→1.4). AB and CD are Medium and excluded.</p></div>
+</div>
+<h3>Performance</h3>
+<div class="formula">P(i, j, d) = S(i, j) × [ C(i, d) + C(j, d) ]</div>
+<div class="grid3" style="margin-top:18px">
+<div class="card"><b>Latent performance score</b><p>The exact value of the formula. Every ground-truth ranking on this page uses it, unrounded.</p></div>
+<div class="card"><b>Feedback score (what participants see)</b><p>The team's rank among the six teams in that domain, times 10: lowest = 10, highest = 60. Latent scores are rounded to 2 decimals before ranking, and ties keep synergy-table row order (none occur). Source: <code>recording/stimuli_loader.compute_scores</code>.</p></div>
+<div class="card"><b>Performance ranking</b><p>The order of the six teams (AB, AC, AD, BC, BD, CD). Kendall distance counts the team pairs whose order flips (0–15).</p></div>
+</div>
+</div></section>
+
+<section class="band alt" id="baseline"><div class="wrap">
+<h2>Baseline performance and feedback</h2>
+<p>Bars show latent performance, and the line under each team is the gap to the next team; gaps under the near-tie threshold are red. Feedback is rank-coded, so participants always saw a 10-point step between neighbours, even where the latent gap is 0.04 (Cooking BD vs BC). The baseline near-ties are therefore invisible in the feedback, but the feedback order matches the latent order exactly.</p>
+<div class="grid3" id="basegrid"></div>
+</div></section>
+
+<section class="band" id="order"><div class="wrap">
+<h2>Presentation order</h2>
+<p>Blocks run in each counterbalance group's order (group A = odd subject IDs, group B = even). Within a block, the probe order is fixed by the original block ID, so it is the same in both groups. Each block has one baseline ranking, and both revised rankings start from that same baseline.</p>
+<div class="scroll"><table class="stack" id="ordtab"></table></div>
+</div></section>
+
+<section class="band alt" id="explorer"><div class="wrap">
+<h2>Counterfactual candidate explorer</h2>
+<p>Every High-to-Low and Low-to-High change. Competence candidates are evaluated at values already in the latent table that fall in the target level, plus 0.5-step and boundary values. Robustness is the share of the target level range that yields the same revised ranking. Click a row to draw it below.</p>
+<div class="controls">
+<label>Domain<select id="fD"><option value="">All</option><option>Cooking</option><option>Repairing</option><option>Tennis</option></select></label>
+<label>Probe type<select id="fT"><option value="">All</option><option>Competence</option><option>Synergy</option></select></label>
+<label>Target<select id="fP"><option value="">All</option></select></label>
+<label>Direction<select id="fDir"><option value="">All</option><option value="H→L">High→Low</option><option value="L→H">Low→High</option></select></label>
+<label>Kendall min<input type="number" id="fK0" value="0" min="0" max="15"></label>
+<label>Kendall max<input type="number" id="fK1" value="15" min="0" max="15"></label>
+<label>Robustness ≥<select id="fR"><option value="0">any</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option></select></label>
+<label>New near-ties<select id="fN"><option value="">any</option><option value="0">none</option><option value="1">at least one</option></select></label>
+<label>Extreme reversal<select id="fE"><option value="">any</option><option value="0">exclude</option><option value="1">only</option></select></label>
+<label>Eligibility<select id="fEl"><option value="1">eligible only</option><option value="">all</option></select></label>
+</div>
+<p class="note" id="fcount"></p><p class="note">* counterfactual value already appears in the latent competence table.</p>
+<div class="scroll" style="max-height:560px"><table class="stack" id="ctable"><thead><tr><th>ID</th><th>Type</th><th>Domain</th><th>Target</th><th class="n">Orig → CF</th><th>Dir</th><th>Revised ranking</th><th class="n">Kendall</th><th class="n">Footrule</th><th class="n">Ranks moved</th><th class="n">Min gap</th><th class="n">Rev. margin</th><th class="n">Robust</th><th>Flags</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="beforeafter"><div class="wrap">
+<h2>Before-and-after ranking</h2>
+<p id="batitle" class="lede"></p>
+<div class="grid2">
+<div class="fig" id="bafig"><svg id="basvg" role="img" aria-label="Baseline to counterfactual ranking"></svg></div>
+<div><div class="metrics" id="bametrics"></div><div id="baflags"></div></div>
+</div>
+<h3>Scores by team</h3>
+<p class="note">Baseline feedback is what participants saw during learning. Revised rank-coded applies the same rule to the counterfactual scores. Participants never see it, because counterfactual rankings get no feedback.</p>
+<div class="scroll"><table id="batab"></table></div>
+</div></section>
+
+<section class="band alt" id="sensitivity"><div class="wrap">
+<h2>Competence value sensitivity</h2>
+<p>Move the competence value through its whole target level. The strip shows every ranking the level can produce, its share of the range, and its Kendall distance from baseline. Breakpoints are exact crossing points of two teams' latent scores.</p>
+<div class="controls">
+<label>Cell<select id="sCell"></select></label>
+<label style="flex:1 1 260px">Value <span id="sVal" style="font-weight:600;color:var(--ink)"></span><input type="range" id="sSlider"></label>
+</div>
+<div class="strip" id="sStrip"></div><div class="axis" id="sAxis"></div>
+<p class="note" id="sBreaks"></p>
+<div class="grid2" style="margin-top:14px">
+<div class="fig" id="sfig"><svg id="ssvg" role="img" aria-label="Ranking at slider value"></svg></div>
+<div><div class="metrics" id="smetrics"></div><div id="sflags"></div><div class="scroll"><table id="sseg"></table></div></div>
+</div>
+</div></section>
+
+<section class="band" id="configs"><div class="wrap">
+<h2>Configuration comparison</h2>
+<p>Six 12-probe schedules. In the full schedule, probes are listed in presentation order (probe 1 then probe 2, as the task runs them). Near-tie counts follow the threshold in the bar above; the search itself used 0.5.</p>
+<div class="scroll"><table class="cmp" id="cmp"></table></div>
+<h3>Full schedule</h3>
+<div class="controls" id="cbtns"></div>
+<p class="note" id="cdesc"></p>
+<div class="scroll"><table class="stack" id="csched"><thead><tr><th>Block</th><th>Domain</th><th>Visible / hidden</th><th>Group A / B position</th><th class="n">Probe</th><th>Type</th><th>Target</th><th class="n">Orig → CF</th><th>Dir</th><th>Baseline</th><th>Revised</th><th class="n">Kendall</th><th class="n">C − S</th><th class="n">Rev. margin</th><th class="n">Robust</th><th>Flags</th></tr></thead><tbody></tbody></table></div>
+<div class="grid2" style="margin-top:16px"><div id="cpros"></div><div id="ccons"></div></div>
+</div></section>
+
+<section class="band alt" id="recommend"><div class="wrap">
+<h2>Selected configuration: Overall-balanced</h2>
+<div class="rec">
+<p><b>Why it was selected.</b> The study asks how participants use learned competence and synergy representations to update a ranking. A probe is only interpretable if its correct answer does not hinge on the exact hidden value a participant imagines for "Low" or "High". In Overall-balanced every revised ranking holds across at least 80% of its target level (10 of 12 across 100%). No probe introduces a new near-tie or an exact tie, none produces a first-to-last reversal, and every block pairs one High→Low change with one Low→High change. The competence and synergy Kendall totals are close (14 vs 12). Competence is larger in 2 blocks and smaller in 2, so the difference does not run one way.</p>
+<h3>Documented limitations</h3>
+<ul>
+<li><b>Kendall mismatch in Repairing.</b> Both repairing blocks (1 and 4) pair a competence probe with Kendall 4 against a synergy probe with Kendall 2. This is structural. Every repairing synergy probe gives 2, and the only robust repairing competence probe (B High→Low) gives 4. A competence-vs-synergy difference in these blocks is partly confounded with the size of the required update.</li>
+<li><b>Change direction is confounded with domain and probe type.</b> Competence is 4 High→Low / 2 Low→High, and synergy is the mirror (2 / 4). Within a domain the pattern is fixed. Cooking and Repairing competence probes are always High→Low and their synergy probes always Low→High. Tennis is the reverse. Direction effects therefore cannot be separated from domain or probe-type effects.</li>
+<li><b>Repeated competence manipulations across visible and hidden conditions.</b> The same competence change appears in both blocks of each domain: Cooking D→1.9 (block 0 visible, block 3 hidden), Repairing B→1.9 (block 4 visible, block 1 hidden) and Tennis B→8.5 (block 2 visible, block 5 hidden). Each pair has the same correct revised ranking. This gives a controlled visible-vs-hidden contrast, but a participant may recognise the repeat or reuse an earlier answer. In group B the tennis blocks are 3 positions apart, as in group A.</li>
+<li><b>Remaining value-dependent ranking.</b> Repairing B High→Low has a breakpoint at 2.6. Values 1.0–2.6 give the target ranking (80% of the Low range), and values 2.6–3.0 swap A+B and C+D. The probe uses 1.9, a value from the table, but a participant who imagines a "Low" just under 3 has a different correct answer. All other probes hold across their whole level.</li>
+<li><b>Inherited near-ties.</b> Baseline near-ties remain in Cooking (BD/BC 0.04, BC/CD 0.10) and Tennis (BC/AC 0.14, BD/AD 0.08, AC/CD 0.34). They exist before any change, and feedback showed them as full 10-point steps.</li>
+</ul>
+<h3>Data recorded for later scoring</h3>
+<p>Scoring is kept separate from this implementation step. The task records, per ranking (<code>rankings.csv</code>, one JSON per ranking, <code>ranking_events.csv</code>):</p>
+<ul>
+<li>The participant's own baseline ranking (<code>final_ranking</code>, <code>rank1</code>–<code>rank6</code>) and, for each revised ranking, the starting ranking (<code>initial_ranking</code>, equal to that baseline) and the submitted ranking.</li>
+<li>Response times: <code>first_key_rt</code>, <code>confirm_rt</code>, <code>total_rt</code>, <code>onset_global</code>, <code>confirm_global</code>, plus <code>change_rt</code> (change screen) and <code>reset_rt</code> (before probe 2). Every key press is logged with its time in the event file.</li>
+<li>Probe condition: <code>probe_pos</code>, <code>probe_order</code>, <code>change_kind</code>, <code>change_roles</code>, <code>change_animals</code>, <code>change_domain</code>, <code>change_value</code>, <code>change_level_from</code> → <code>change_level</code>, plus <code>block_index</code>, <code>presentation_pos</code>, <code>counterbalance_group</code> and the ground truth (<code>true_values</code>, <code>true_order</code>).</li>
+</ul>
+<p>That is enough to compare each revised ranking with the participant's own baseline (for example, distance moved toward the correct update), not only with the ground truth.</p>
+<h3>Trade-offs against the alternatives</h3>
+<ul>
+<li><b>Global-balance</b> reaches a perfect 12 vs 12 and perfect direction balance, but only with Repairing B→2.9 (valid for 20% of the Low range) and Repairing D→7.5 (valid for 13%, reversal margin 0.04).</li>
+<li><b>Distance-matched</b> has the smallest within-block differences (sum 2) but needs three non-robust competence probes and two blocks where both probes move in the same direction.</li>
+<li><b>Direction-balanced</b> is fully robust and exactly direction-balanced, but needs Cooking C Low→High (Kendall 6) and synergy AC High→Low, where AC drops from first to last. The global difference rises to +5.</li>
+<li><b>Repetition-reduced</b> swaps one Tennis probe to A Low→High so Tennis no longer repeats. The global difference rises to +4.</li>
+<li><b>Robustness-focused</b> has the same probes and revised rankings, with values at the level edges (1.0, 1.5, 9.0) that participants never saw during learning.</li>
+</ul>
+</div>
+</div></section>
+
+<script>
+{
+const DATA={"competence": {"A": [8.5, 4.6, 1.9], "B": [4.8, 8.2, 2.0], "C": [2.2, 5.1, 7.7], "D": [7.5, 2.1, 5.4]}, "synergy": {"AB": 1.0, "AC": 1.4, "AD": 0.8, "BC": 1.4, "BD": 0.8, "CD": 1.0}, "feedback": {"cooking": {"AB": 50.0, "AC": 60.0, "AD": 40.0, "BC": 20.0, "BD": 30.0, "CD": 10.0}, "repairing": {"AB": 40.0, "AC": 50.0, "AD": 10.0, "BC": 60.0, "BD": 30.0, "CD": 20.0}, "tennis": {"AB": 10.0, "AC": 50.0, "AD": 20.0, "BC": 60.0, "BD": 30.0, "CD": 40.0}}, "rankingDomains": ["cooking", "repairing", "tennis", "cooking", "repairing", "tennis"], "phases": ["phase_1", "phase_2", "phase_1", "phase_2", "phase_1", "phase_2"], "probeOrders": [["competence", "synergy"], ["competence", "synergy"], ["synergy", "competence"], ["synergy", "competence"], ["synergy", "competence"], ["competence", "synergy"]], "blockOrders": {"A": [0, 1, 2, 3, 4, 5], "B": [1, 0, 5, 4, 3, 2]}, "configs": {"Distance-matched": [["C-Coo-D-1.9", "S-Coo-AD"], ["C-Rep-B-2.9", "S-Rep-AD"], ["C-Ten-C-2.9", "S-Ten-BC"], ["C-Coo-D-1.9", "S-Coo-AD"], ["C-Rep-D-7.5", "S-Rep-BD"], ["C-Ten-B-8.5", "S-Ten-AC"]], "Global-balance": [["C-Coo-D-1.9", "S-Coo-AD"], ["C-Rep-B-2.9", "S-Rep-AD"], ["C-Ten-A-8.5", "S-Ten-BC"], ["C-Coo-D-1.9", "S-Coo-BD"], ["C-Rep-D-7.5", "S-Rep-BC"], ["C-Ten-B-8.5", "S-Ten-AC"]], "Direction-balanced": [["C-Coo-C-8.5", "S-Coo-AC"], ["C-Rep-B-1.9", "S-Rep-AD"], ["C-Ten-A-8.5", "S-Ten-BC"], ["C-Coo-D-1.9", "S-Coo-BD"], ["C-Rep-B-1.9", "S-Rep-BD"], ["C-Ten-B-8.5", "S-Ten-AC"]], "Robustness-focused": [["C-Coo-D-1.0", "S-Coo-AD"], ["C-Rep-B-1.5", "S-Rep-AD"], ["C-Ten-B-9.0", "S-Ten-AC"], ["C-Coo-D-1.0", "S-Coo-BD"], ["C-Rep-B-1.5", "S-Rep-BD"], ["C-Ten-B-9.0", "S-Ten-BC"]], "Repetition-reduced": [["C-Coo-D-1.9", "S-Coo-AD"], ["C-Rep-B-1.9", "S-Rep-AD"], ["C-Ten-A-8.5", "S-Ten-BC"], ["C-Coo-D-1.9", "S-Coo-BD"], ["C-Rep-B-1.9", "S-Rep-BD"], ["C-Ten-B-8.5", "S-Ten-AC"]], "Overall-balanced": [["C-Coo-D-1.9", "S-Coo-AD"], ["C-Rep-B-1.9", "S-Rep-AD"], ["C-Ten-B-8.5", "S-Ten-AC"], ["C-Coo-D-1.9", "S-Coo-BD"], ["C-Rep-B-1.9", "S-Rep-BD"], ["C-Ten-B-8.5", "S-Ten-BC"]]}, "selected": "Overall-balanced"};
+const DOM=['Cooking','Repairing','Tennis'],P4=['A','B','C','D'],T=['AB','AC','AD','BC','BD','CD'];
+const C0=DATA.competence,S0=DATA.synergy;
+const FB=Object.fromEntries(DOM.map(d=>[DOM.indexOf(d),DATA.feedback[d.toLowerCase()]]));
+const KIND={competence:'Competence',synergy:'Synergy'};
+const VIS={phase_1:['Competence','Synergy'],phase_2:['Synergy','Competence']};
+const BLOCKS=DATA.rankingDomains.map((d,b)=>[DOM.findIndex(x=>x.toLowerCase()===d),...VIS[DATA.phases[b]]]);
+const ORDERS=DATA.probeOrders.map(o=>o.map(k=>KIND[k]));
+const POS=Object.fromEntries(Object.entries(DATA.blockOrders).map(([g,o])=>[g,Object.fromEntries(o.map((b,i)=>[b,i+1]))]));
+const LOWV=[1.0,1.5,1.9,2.0,2.1,2.2,2.5,2.9],HIGHV=[6.0,6.5,7.0,7.5,7.7,8.0,8.2,8.5,9.0];
+const TABLEV=new Set(Object.values(C0).flat());
+const CONF=DATA.configs,REC=DATA.selected;
+const CDESC={
+'Distance-matched':['Smallest within-block Kendall differences (sum 2) and a global difference of 0.','Three non-robust competence probes (Repairing B→2.9 at 20%, Repairing D→7.5 at 13% with a 0.04 reversal margin, Tennis C→2.9 at 34%); Cooking blocks are identical; two blocks pair two probes in the same direction.'],
+'Global-balance':['Global Kendall 12 vs 12, and exact direction balance overall, within each probe type, within each block type, and within every block.','Relies on the two non-robust Repairing competence probes (B→2.9, D→7.5) and adds 4 new near-ties; Cooking competence repeats.'],
+'Direction-balanced':['All probes robust (≥80%), exact direction balance at every level, only one repeated manipulation.','Cooking block 0 needs C Low→High (Kendall 6) with synergy AC High→Low, where AC falls from first to last. Global difference +5 (20 vs 15).'],
+'Robustness-focused':['Same probes and identical revised rankings as Overall-balanced, with values at the level edges, which gives the largest competence reversal margins.','Values 1.0, 1.5 and 9.0 sit at the edge of the scale and are not values participants saw in learning; repeats are the same as Overall-balanced.'],
+'Repetition-reduced':['All robust, no new near-ties, no extreme reversals; Tennis uses A in block 2 and B in block 5, so only Cooking and Repairing repeat.','Global difference +4 (16 vs 12): competence exceeds synergy in three blocks and falls below it in one.'],
+'Overall-balanced':['Selected and in the task. All robust (minimum 80%), no new near-ties, no extreme reversals, every block opposite in direction, 6 of 12 High→Low, global difference +2 with no one-sided pattern.','Repairing blocks differ by 2; direction is 4 / 2 within competence and 2 / 4 within synergy, fixed per domain; the competence manipulation repeats within each domain (visible vs hidden); Repairing B→Low is value-dependent above 2.6.']};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f2=x=>x==null?'—':(+x).toFixed(2);
+const lev=v=>v<3?'Low':v<6?'Medium':'High';
+const slev=v=>v<0.9?'Low':v<1.2?'Medium':'High';
+let THR=0.5;
+function perf(d,mod){const C=JSON.parse(JSON.stringify(C0)),S={...S0};if(mod){if(mod.type==='Competence')C[mod.target][d]=mod.cf;else S[mod.target]=mod.cf}const P={};for(const t of T)P[t]=S[t]*(C[t[0]][d]+C[t[1]][d]);return P}
+function rank(P){return [...T].sort((a,b)=>(P[b]-P[a])||(a<b?-1:1))}
+function rankCoded(P){const o={};[...T].sort((a,b)=>Math.round(P[a]*100)-Math.round(P[b]*100)).forEach((t,i)=>o[t]=10*(i+1));return o}
+function rpos(r){const o={};r.forEach((t,i)=>o[t]=i+1);return o}
+function pairs(){const o=[];for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)o.push([T[i],T[j]]);return o}
+function nearSet(P){return new Set(pairs().filter(([a,b])=>Math.abs(P[a]-P[b])<THR).map(p=>p.join('-')))}
+const BASE=[0,1,2].map(d=>{const P=perf(d);return{P,r:rank(P)}});
+function evalMod(d,mod){
+ const b=BASE[d],P=perf(d,mod),r=rank(P),br=rpos(b.r),rr=rpos(r);
+ const flipped=pairs().filter(([x,y])=>(br[x]-br[y])*(rr[x]-rr[y])<0);
+ const nb=nearSet(b.P),nr=nearSet(P);
+ const gaps=r.slice(0,5).map((t,i)=>P[t]-P[r[i+1]]);
+ return{P,r,kd:flipped.length,fr:T.reduce((s,t)=>s+Math.abs(br[t]-rr[t]),0),disp:Object.fromEntries(T.map(t=>[t,rr[t]-br[t]])),
+  nPerf:T.filter(t=>Math.abs(P[t]-b.P[t])>1e-9).length,nRank:T.filter(t=>br[t]!==rr[t]).length,gaps,mingap:Math.min(...gaps),
+  ties:pairs().filter(([x,y])=>Math.abs(P[x]-P[y])<1e-9).map(p=>p.join('-')),
+  ntInh:[...nr].filter(k=>nb.has(k)),ntNew:[...nr].filter(k=>!nb.has(k)),
+  top:r[0]!==b.r[0],extreme:T.filter(t=>(br[t]===1&&rr[t]===6)||(br[t]===6&&rr[t]===1)),
+  flipped,margin:flipped.length?Math.min(...flipped.map(([x,y])=>Math.abs(P[x]-P[y]))):null}}
+function sens(d,p){
+ const hl=C0[p][d]>=6,lo=hl?1:6,hi=hl?3:9,aff=T.filter(t=>t.includes(p)),un=T.filter(t=>!t.includes(p)),oth=t=>t.replace(p,'');
+ const bP=BASE[d].P,bp=new Set();
+ for(const a of aff){for(const u of un){const x=bP[u]/S0[a]-C0[oth(a)][d];if(x>lo&&x<hi)bp.add(+x.toFixed(6))}
+  for(const a2 of aff)if(a<a2&&Math.abs(S0[a]-S0[a2])>1e-9){const x=(S0[a2]*C0[oth(a2)][d]-S0[a]*C0[oth(a)][d])/(S0[a]-S0[a2]);if(x>lo&&x<hi)bp.add(+x.toFixed(6))}}
+ const br=[...bp].sort((a,b)=>a-b),ed=[lo,...br,hi],segs=[];
+ for(let i=0;i<ed.length-1;i++){const m=(ed[i]+ed[i+1])/2,e=evalMod(d,{type:'Competence',target:p,cf:m});segs.push({lo:ed[i],hi:ed[i+1],r:e.r.join('>'),kd:e.kd,share:(ed[i+1]-ed[i])/(hi-lo)})}
+ return{lo,hi,hl,br,segs}}
+const SENS={};for(let d=0;d<3;d++)for(const p of P4){const l=lev(C0[p][d]);if(l!=='Medium')SENS[d+'-'+p]=sens(d,p)}
+let CANDS=[];
+function buildCands(){CANDS=[];
+ for(let d=0;d<3;d++){for(const p of P4){const v0=C0[p][d],l=lev(v0);if(l==='Medium')continue;const hl=l==='High',sv=SENS[d+'-'+p];
+   for(const v of hl?LOWV:HIGHV){const e=evalMod(d,{type:'Competence',target:p,cf:v}),key=e.r.join('>');
+    CANDS.push({id:`C-${DOM[d].slice(0,3)}-${p}-${v.toFixed(1)}`,type:'Competence',d,domain:DOM[d],target:p,orig:v0,cf:v,ol:l,cl:hl?'Low':'High',dir:hl?'H→L':'L→H',inTable:TABLEV.has(v),
+     robust:sv.segs.filter(s=>s.r===key).reduce((a,s)=>a+s.share,0),nr:new Set(sv.segs.map(s=>s.r)).size,...e})}}
+  for(const t of T){const v0=S0[t];if(v0===1.0)continue;const v=v0===1.4?0.8:1.4,e=evalMod(d,{type:'Synergy',target:t,cf:v});
+   CANDS.push({id:`S-${DOM[d].slice(0,3)}-${t}`,type:'Synergy',d,domain:DOM[d],target:t,orig:v0,cf:v,ol:slev(v0),cl:slev(v),dir:v0===1.4?'H→L':'L→H',inTable:true,robust:1,nr:1,...e})}}
+ for(const c of CANDS)c.ok=c.kd>=1&&!c.ties.length}
+const byId=id=>CANDS.find(c=>c.id===id);
+function flags(c){const f=[];if(!c.ok)f.push(`<span class="tag bad">${c.kd===0?'no ranking change':'exact tie'}</span>`);
+ if(c.extreme.length)f.push(`<span class="tag bad">extreme: ${c.extreme.join(', ')}</span>`);
+ if(c.ntNew.length)f.push(`<span class="tag warn">new near-tie ${c.ntNew.length}</span>`);
+ if(c.ntInh.length)f.push(`<span class="tag">inherited near-tie ${c.ntInh.length}</span>`);
+ if(c.robust<0.75)f.push(`<span class="tag warn">value-dependent</span>`);
+ if(c.top)f.push(`<span class="tag">top changes</span>`);return f.join(' ')}
+function lvl(l){return `<span class="lv ${l}">${l}</span>`}
+$('#ctab').innerHTML='<thead><tr><th>Player</th>'+DOM.map(d=>`<th class="n">${d}</th>`).join('')+'</tr></thead><tbody>'+P4.map(p=>`<tr><td><b>${p}</b></td>${C0[p].map(v=>`<td class="n">${v.toFixed(1)}${lvl(lev(v))}</td>`).join('')}</tr>`).join('')+'</tbody>';
+$('#stab').innerHTML='<thead><tr><th></th>'+P4.map(p=>`<th class="n">${p}</th>`).join('')+'</tr></thead><tbody>'+P4.map(a=>`<tr><td><b>${a}</b></td>${P4.map(b=>{if(a===b)return '<td class="n">—</td>';const v=S0[[a,b].sort().join('')];return `<td class="n">${v.toFixed(1)}${lvl(slev(v))}</td>`}).join('')}</tr>`).join('')+'</tbody>';
+function drawBase(){$('#basegrid').innerHTML=[0,1,2].map(d=>{const {P,r}=BASE[d],mx=20;
+ return `<div class="card"><h3 style="margin-top:0">${DOM[d]}</h3><div class="bars">${r.map((t,i)=>{const g=i<5?P[t]-P[r[i+1]]:null;
+  return `<div class="row"><b>${i+1}. ${t}</b><div class="bar"><i style="width:${P[t]/mx*100}%"></i></div><span class="n" style="text-align:right">${P[t].toFixed(2)}</span></div>`+(g!=null?`<div class="gap ${g<THR?'nt':''}">gap ${g.toFixed(2)}${g<THR?' · near-tie':''}</div>`:'')}).join('')}</div>
+  <table style="margin-top:10px"><thead><tr><th>Team</th><th class="n">Latent</th><th class="n">Feedback</th></tr></thead><tbody>${r.map(t=>`<tr><td>${t}</td><td class="n">${P[t].toFixed(2)}</td><td class="n fb">${FB[d][t]}</td></tr>`).join('')}</tbody></table></div>`}).join('')}
+function slope(svg,d,c){const W=svg.clientWidth||600,H=svg.clientHeight||380,b=BASE[d],small=W<520;
+ const x0=small?70:110,x1=W-(small?70:110),y=i=>36+i*(H-60)/5;const br=rpos(b.r),rr=rpos(c.r);
+ const chg=t=>Math.abs(c.P[t]-b.P[t])>1e-9;let s=`<text x="${x0}" y="16" text-anchor="middle" font-size="13" fill="currentColor" font-weight="600">Baseline</text><text x="${x1}" y="16" text-anchor="middle" font-size="13" fill="currentColor" font-weight="600">Counterfactual</text>`;
+ for(const t of T){const a=y(br[t]-1),z=y(rr[t]-1),hot=chg(t),mv=br[t]!==rr[t];
+  s+=`<line x1="${x0+30}" y1="${a}" x2="${x1-30}" y2="${z}" stroke="${hot?'var(--red)':'var(--mute)'}" stroke-width="${mv?3:1.5}" ${mv?'':'stroke-dasharray="4 4"'} opacity="${mv||hot?1:.6}"/>`}
+ for(const t of T){const hot=chg(t);for(const [x,i,v,al] of [[x0,br[t]-1,b.P[t],'end'],[x1,rr[t]-1,c.P[t],'start']]){
+  s+=`<circle cx="${x+(al==='end'?30:-30)}" cy="${y(i)}" r="5" fill="${hot?'var(--red)':'var(--ink)'}"/><text x="${al==='end'?x+20:x-20}" y="${y(i)+5}" text-anchor="${al}" font-size="14" font-weight="${hot?700:500}" fill="${hot?'var(--red)':'currentColor'}">${al==='end'?`${t} ${small?'':v.toFixed(2)}`:`${small?'':v.toFixed(2)} ${t}`}</text>`}}
+ svg.innerHTML=s}
+let SEL=null;
+function showBA(c){SEL=c;$('#batitle').innerHTML=`<b>${esc(c.id)}</b> · ${c.domain} · ${c.type} ${esc(c.target)}: ${c.orig.toFixed(1)} (${c.ol}) → ${c.cf.toFixed(1)} (${c.cl}). Red teams change latent performance.`;
+ slope($('#basvg'),c.d,c);
+ $('#bametrics').innerHTML=[['Kendall',c.kd],['Footrule',c.fr],['Teams w/ perf change',c.nPerf],['Teams w/ rank change',c.nRank],['Min adjacent gap',f2(c.mingap)],['Min reversal margin',f2(c.margin)],['Robustness',(c.robust*100).toFixed(0)+'%'],['Rankings in level',c.nr]].map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('');
+ $('#baflags').innerHTML=`<p>${flags(c)||'<span class="tag good">no flags</span>'}</p><p class="note">Displacement (+ = moves down): ${T.map(t=>`${t} ${c.disp[t]>0?'+':''}${c.disp[t]}`).join(' · ')}<br>Revised adjacent gaps: ${c.gaps.map(g=>g.toFixed(2)).join(' · ')}<br>Exact ties: ${c.ties.join(', ')||'none'} · New near-ties: ${c.ntNew.join(', ')||'none'} · Inherited: ${c.ntInh.join(', ')||'none'}</p>`;
+ const b=BASE[c.d],rc=rankCoded(c.P);
+ $('#batab').innerHTML='<thead><tr><th>Team</th><th class="n">Baseline latent</th><th class="n">Baseline feedback</th><th class="n">Revised latent</th><th class="n">Revised rank-coded</th></tr></thead><tbody>'+b.r.map(t=>`<tr><td>${t}</td><td class="n">${b.P[t].toFixed(2)}</td><td class="n fb">${FB[c.d][t]}</td><td class="n">${c.P[t].toFixed(2)}</td><td class="n">${rc[t]}</td></tr>`).join('')+'</tbody>';
+ document.querySelectorAll('#ctable tr.sel').forEach(r=>r.classList.remove('sel'));const row=document.querySelector(`#ctable tr[data-id="${CSS.escape(c.id)}"]`);if(row)row.classList.add('sel')}
+function fillTargets(){const o=new Set(CANDS.map(c=>c.target));$('#fP').innerHTML='<option value="">All</option>'+[...o].sort().map(t=>`<option>${t}</option>`).join('')}
+function drawTable(){const v=id=>$(id).value;const k0=+v('#fK0'),k1=+v('#fK1'),R=+v('#fR');
+ const L=CANDS.filter(c=>(!v('#fD')||c.domain===v('#fD'))&&(!v('#fT')||c.type===v('#fT'))&&(!v('#fP')||c.target===v('#fP'))&&(!v('#fDir')||c.dir===v('#fDir'))&&c.kd>=k0&&c.kd<=k1&&c.robust>=R-1e-9
+  &&(v('#fN')===''||(v('#fN')==='0'?!c.ntNew.length:c.ntNew.length>0))&&(v('#fE')===''||(v('#fE')==='0'?!c.extreme.length:c.extreme.length>0))&&(!v('#fEl')||c.ok));
+ $('#fcount').textContent=`${L.length} of ${CANDS.length} candidates shown`;
+ $('#ctable tbody').innerHTML=L.map(c=>`<tr data-id="${esc(c.id)}" tabindex="0"><td class="nw">${esc(c.id)}</td><td><span class="tag ${c.type[0]}">${c.type}</span></td><td>${c.domain}</td><td>${c.target}</td><td class="n">${c.orig.toFixed(1)} → ${c.cf.toFixed(1)}${c.type==='Competence'&&c.inTable?' *':''}</td><td>${c.dir}</td><td class="nw">${c.r.join('>')}</td><td class="n"><b>${c.kd}</b></td><td class="n">${c.fr}</td><td class="n">${c.nRank}</td><td class="n">${f2(c.mingap)}</td><td class="n">${f2(c.margin)}</td><td class="n">${(c.robust*100).toFixed(0)}%</td><td>${flags(c)}</td></tr>`).join('')||'<tr><td colspan="14">No candidates match these filters.</td></tr>';
+ if(SEL){const row=document.querySelector(`#ctable tr[data-id="${CSS.escape(SEL.id)}"]`);if(row)row.classList.add('sel')}}
+$('#ctable').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r){showBA(byId(r.dataset.id));$('#beforeafter').scrollIntoView({behavior:'smooth'})}});
+$('#ctable').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=e.target.closest('tr[data-id]');if(r){showBA(byId(r.dataset.id))}}});
+['#fD','#fT','#fP','#fDir','#fK0','#fK1','#fR','#fN','#fE','#fEl'].forEach(id=>$(id).addEventListener('input',drawTable));
+const SHADES=['var(--panel)','var(--panel2)'];
+$('#sCell').innerHTML=Object.keys(SENS).map(k=>{const [d,p]=k.split('-');const s=SENS[k];return `<option value="${k}">${DOM[d]} · ${p} · ${C0[p][d]} ${s.hl?'High→Low [1.0, 3.0)':'Low→High [6.0, 9.0]'}</option>`}).join('');
+$('#sCell').value='1-B';
+function drawSens(reset){const k=$('#sCell').value,[d,p]=k.split('-'),s=SENS[k],sl=$('#sSlider');
+ if(reset){sl.min=s.lo;sl.max=s.hl?2.99:s.hi;sl.step=0.01;sl.value=s.hl?1.9:8.5}
+ const v=+sl.value,c=evalMod(+d,{type:'Competence',target:p,cf:v});c.d=+d;
+ $('#sVal').textContent=v.toFixed(2)+' ('+lev(v)+')';
+ const uniq=[...new Set(s.segs.map(g=>g.r))];
+ $('#sStrip').innerHTML=s.segs.map((g,i)=>`<div style="width:${g.share*100}%;background:${g.r===c.r.join('>')?'var(--hi)':SHADES[uniq.indexOf(g.r)%2]}" title="${g.r}">${g.share>0.08?'KD '+g.kd:''}</div>`).join('')+`<span class="mk" style="left:calc(${(v-s.lo)/(s.hi-s.lo)*100}% - 1px)"></span>`;
+ $('#sAxis').innerHTML=`<span>${s.lo.toFixed(1)}</span><span>${s.hi.toFixed(1)}</span>`;
+ $('#sBreaks').textContent=s.br.length?`Breakpoints: ${s.br.map(x=>x.toFixed(3)).join(', ')} · ${uniq.length} possible rankings in this level`:`No breakpoints: one ranking across the whole level`;
+ slope($('#ssvg'),+d,c);
+ const share=s.segs.filter(g=>g.r===c.r.join('>')).reduce((a,g)=>a+g.share,0);
+ $('#smetrics').innerHTML=[['Kendall',c.kd],['Footrule',c.fr],['Min adjacent gap',f2(c.mingap)],['Min reversal margin',f2(c.margin)],['Share of level, this ranking',(share*100).toFixed(1)+'%'],['Exact ties',c.ties.length]].map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('');
+ $('#sflags').innerHTML=`<p>${c.ties.length?`<span class="tag bad">exact tie ${c.ties.join(', ')}</span> `:''}${c.ntNew.length?`<span class="tag warn">new near-ties ${c.ntNew.join(', ')}</span> `:''}${c.ntInh.length?`<span class="tag">inherited ${c.ntInh.join(', ')}</span> `:''}${c.kd===0?'<span class="tag bad">no ranking change</span>':''}</p>`;
+ $('#sseg').innerHTML='<thead><tr><th class="n">From</th><th class="n">To</th><th class="n">Share</th><th>Ranking</th><th class="n">KD</th></tr></thead><tbody>'+s.segs.map(g=>`<tr${g.r===c.r.join('>')?' class="sel"':''}><td class="n">${g.lo.toFixed(3)}</td><td class="n">${g.hi.toFixed(3)}</td><td class="n">${(g.share*100).toFixed(1)}%</td><td>${g.r.replace(/>/g,' > ')}</td><td class="n">${g.kd}</td></tr>`).join('')+'</tbody>'}
+$('#sCell').addEventListener('input',()=>drawSens(true));$('#sSlider').addEventListener('input',()=>drawSens(false));
+/* sel[b] = [competence probe, synergy probe]; inOrder(b) = the two probes in presentation order */
+function selOf(name){return CONF[name].map(([a,b])=>[byId(a),byId(b)])}
+function inOrder(sel,b){return ORDERS[b].map(k=>k==='Competence'?sel[b][0]:sel[b][1])}
+function summ(name){const sel=selOf(name),all=sel.flat(),hl=x=>x.dir==='H→L'?1:0;
+ const kc=sel.map(x=>x[0].kd),ks=sel.map(x=>x[1].kd),rep=[];
+ for(const [a,b] of [[0,3],[1,4],[2,5]]){if(sel[a][0].target===sel[b][0].target)rep.push(`${DOM[BLOCKS[a][0]]} comp ${sel[a][0].target}`);if(sel[a][1].target===sel[b][1].target)rep.push(`${DOM[BLOCKS[a][0]]} syn ${sel[a][1].target}`)}
+ return{sel,kc,ks,loc:kc.map((k,i)=>k-ks[i]),sumLoc:kc.reduce((s,k,i)=>s+Math.abs(k-ks[i]),0),tc:kc.reduce((a,b)=>a+b),ts:ks.reduce((a,b)=>a+b),
+  hlAll:all.reduce((s,x)=>s+hl(x),0),hlC:sel.reduce((s,x)=>s+hl(x[0]),0),hlS:sel.reduce((s,x)=>s+hl(x[1]),0),
+  hlCV:[0,2,4].reduce((s,i)=>s+hl(sel[i][0])+hl(sel[i][1]),0),hlSV:[1,3,5].reduce((s,i)=>s+hl(sel[i][0])+hl(sel[i][1]),0),opp:sel.filter(x=>x[0].dir!==x[1].dir).length,
+  minRob:Math.min(...all.map(x=>x.robust)),nonRob:all.filter(x=>x.robust<0.75).length,ntNew:all.reduce((s,x)=>s+x.ntNew.length,0),ntInh:all.reduce((s,x)=>s+x.ntInh.length,0),
+  ext:all.filter(x=>x.extreme.length).length,rep}}
+function drawOrder(){const sel=selOf(REC),groups=Object.keys(DATA.blockOrders);
+ const head='<thead><tr><th class="n">Position</th>'+groups.map(g=>`<th>Group ${g}</th>`).join('')+'</tr></thead>';
+ const cell=b=>{const [p1,p2]=inOrder(sel,b);const f=x=>`<span class="tag ${x.type[0]}">${x.type}</span> ${x.target} ${x.orig.toFixed(1)}→${x.cf.toFixed(1)} <span class="nw">(${x.dir})</span>`;
+  return `<b>Block ${b}</b> · ${DOM[BLOCKS[b][0]]} · ${BLOCKS[b][1].toLowerCase()} visible<br>1. ${f(p1)}<br>2. ${f(p2)}`};
+ $('#ordtab').innerHTML=head+'<tbody>'+DATA.blockOrders[groups[0]].map((_,i)=>`<tr><td class="n">${i+1}</td>${groups.map(g=>`<td>${cell(DATA.blockOrders[g][i])}</td>`).join('')}</tr>`).join('')+'</tbody>'}
+let CUR=REC;
+function drawConfigs(){const N=Object.keys(CONF),S=Object.fromEntries(N.map(n=>[n,summ(n)]));
+ const rows=[['Comp KD by block',s=>s.kc.join(' ')],['Syn KD by block',s=>s.ks.join(' ')],['Within-block C − S',s=>s.loc.map(x=>(x>0?'+':'')+x).join(' ')],['Σ |C − S| (local)',s=>s.sumLoc],
+  ['Total KD comp / syn',s=>`${s.tc} / ${s.ts}`],['Mean KD comp / syn',s=>`${(s.tc/6).toFixed(2)} / ${(s.ts/6).toFixed(2)}`],['Global difference',s=>(s.tc-s.ts>0?'+':'')+(s.tc-s.ts)],
+  ['H→L of 12',s=>s.hlAll],['H→L comp / syn (of 6)',s=>`${s.hlC} / ${s.hlS}`],['H→L comp-visible / syn-visible blocks',s=>`${s.hlCV} / ${s.hlSV}`],['Blocks with opposite directions',s=>`${s.opp} of 6`],
+  ['Minimum robustness',s=>`<span class="tag ${s.minRob<0.75?'warn':'good'}">${(s.minRob*100).toFixed(0)}%</span>`],['Value-dependent probes (<75%)',s=>s.nonRob],['New near-ties',s=>s.ntNew],['Inherited near-ties',s=>s.ntInh],
+  ['Extreme reversals',s=>s.ext?`<span class="tag bad">${s.ext}</span>`:0],['Repeated manipulations',s=>s.rep.join('; ')||'none']];
+ $('#cmp').innerHTML='<thead><tr><th>Metric</th>'+N.map(n=>`<th class="${n===REC?'recc':''}">${n}${n===REC?' (selected)':''}</th>`).join('')+'</tr></thead><tbody>'+rows.map(([k,f])=>`<tr><td>${k}</td>${N.map(n=>`<td>${f(S[n])}</td>`).join('')}</tr>`).join('')+'</tbody>';
+ $('#cbtns').innerHTML=N.map(n=>`<button class="${n===CUR?'on':''}" data-c="${n}">${n}</button>`).join('');
+ const s=S[CUR];$('#cdesc').textContent=`${CUR}: ${s.tc} vs ${s.ts} total Kendall, ${s.hlAll} of 12 High→Low. Click a row to draw that probe above.`;
+ $('#csched tbody').innerHTML=s.sel.map((pair,b)=>inOrder(s.sel,b).map((x,j)=>`<tr data-id="${esc(x.id)}" tabindex="0"><td>${j?'':b}</td><td>${j?'':DOM[BLOCKS[b][0]]}</td><td>${j?'':BLOCKS[b][1]+' / '+BLOCKS[b][2]}</td><td>${j?'':Object.keys(POS).map(g=>POS[g][b]).join(' / ')}</td><td class="n">${j+1}</td><td><span class="tag ${x.type[0]}">${x.type}</span></td><td>${x.target}</td><td class="n">${x.orig.toFixed(1)} → ${x.cf.toFixed(1)}</td><td>${x.dir}</td><td class="nw">${BASE[x.d].r.join('>')}</td><td class="nw">${x.r.join('>')}</td><td class="n"><b>${x.kd}</b></td><td class="n">${j?'':(pair[0].kd-pair[1].kd>0?'+':'')+(pair[0].kd-pair[1].kd)}</td><td class="n">${f2(x.margin)}</td><td class="n">${(x.robust*100).toFixed(0)}%</td><td>${flags(x)}</td></tr>`).join('')).join('');
+ $('#cpros').innerHTML=`<h3>Advantages</h3><p>${CDESC[CUR][0]}</p>`;$('#ccons').innerHTML=`<h3>Limitations</h3><p>${CDESC[CUR][1]}</p>`;
+ const R=S[REC];$('#kpis').innerHTML=[[`${R.tc} vs ${R.ts}`,'Total Kendall, competence vs synergy'],[`${(R.minRob*100).toFixed(0)}%`,'Lowest robustness across the 12 probes'],[R.ntNew,'New near-ties introduced'],[R.ext,'Extreme first↔last reversals'],[`${R.hlAll} / 12`,'High→Low probes']].map(([a,b])=>`<div class="kpi"><b>${a}</b><span>${b}</span></div>`).join('')}
+$('#cbtns').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b){CUR=b.dataset.c;drawConfigs()}});
+$('#csched').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r){showBA(byId(r.dataset.id));$('#beforeafter').scrollIntoView({behavior:'smooth'})}});
+function all(){buildCands();drawBase();fillTargets();drawTable();drawOrder();drawConfigs();showBA(SEL?byId(SEL.id):byId(CONF[REC][1][0]));drawSens(false)}
+$('#thr').addEventListener('input',()=>{const v=parseFloat($('#thr').value);if(!isNaN(v)&&v>=0){THR=v;all()}});
+const ro=new ResizeObserver(()=>{if(SEL)slope($('#basvg'),SEL.d,SEL);drawSens(false)});
+buildCands();drawBase();fillTargets();drawTable();drawOrder();drawConfigs();drawSens(true);showBA(byId(CONF[REC][1][0]));
+ro.observe($('#bafig'));ro.observe($('#sfig'));
+}
+</script>
+</body>
+</html>

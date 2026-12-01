@@ -7,7 +7,7 @@ For each requested block (shared-baseline design):
     → "change no longer applies" screen
     → hypothetical change 2 → revised ranking 2 (starts from the baseline again)
 The ranking domain, probe order and probe conditions come from config/ranking.py
-(PERFORMANCE_RANKING_DOMAINS, PROBE_ORDERS, PROBE_CONDITIONS = configuration P1),
+(PERFORMANCE_RANKING_DOMAINS, PROBE_ORDERS, PROBE_CONDITIONS = Overall-balanced configuration),
 looked up by original block ID.
 
 Blocks run in the subject's counterbalance order (config/settings.py BLOCK_ORDERS:

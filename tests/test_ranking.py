@@ -75,14 +75,14 @@ class TestItems(unittest.TestCase):
 
     def test_changes_do_not_accumulate(self):
         c1 = Change('competence', ('C',), 8.5, domain='cooking')
-        c2 = Change('synergy', ('B', 'C'), 1.4)
+        c2 = Change('synergy', ('B', 'C'), 0.8)
         a1 = ATTRS.with_change(c1)
         a2 = ATTRS.with_change(c2)
         self.assertEqual(a1.competence['C']['cooking'], 8.5)
         self.assertEqual(ATTRS.competence['C']['cooking'], 2.2)       # original untouched
         self.assertEqual(a2.competence['C']['cooking'], 2.2)          # probe 2 does not see probe 1
-        self.assertEqual(a2.synergy[('B', 'C')], 1.4)
-        self.assertEqual(ATTRS.synergy[('B', 'C')], 0.8)
+        self.assertEqual(a2.synergy[('B', 'C')], 0.8)
+        self.assertEqual(ATTRS.synergy[('B', 'C')], 1.4)
 
     def test_change_level_uses_task_colours(self):
         self.assertEqual(change_level(STIM, Change('competence', ('C',), 8.5, domain='cooking'))[0], 'high')
@@ -236,7 +236,7 @@ class TestKeyMap(unittest.TestCase):
 SCHEDULE = R.PERFORMANCE_RANKING_DOMAINS
 PROBE_ORDERS = R.PROBE_ORDERS
 CONDITIONS = {'competence': ProbeCondition('competence', ('C',), 8.5),
-              'synergy':    ProbeCondition('synergy', ('B', 'C'), 1.4)}
+              'synergy':    ProbeCondition('synergy', ('B', 'C'), 0.8)}
 
 
 def _problems(schedule):
@@ -486,30 +486,31 @@ class TestProbeBinding(unittest.TestCase):
         self.assertEqual(a.competence['C']['cooking'], 2.2)       # synergy probe does not see the competence one
 
 
-# ── P1 probe conditions ───────────────────────────────────────────────────────
+# ── Overall-balanced probe conditions ─────────────────────────────────────────
 
-# Typed from analysis/counterfactual/results/selected_configuration_p1.csv (not read from it).
+# Typed from analysis/counterfactual/results/overall_balanced/selected_probes.csv (not read from it).
 # block: (baseline true order, [(kind, roles, value, original level → shown level,
 #                                Kendall distance, revised true order, min adjacent revised gap), ...])
-P1 = {
-    0: ('B+D>A+C>A+B>A+D>C+D>B+C',
-        [('competence', ('C',), 7.5, 'low', 'high', 3, 'A+C>B+D>C+D>A+B>A+D>B+C', 0.50),
-         ('synergy', ('A', 'C'), 0.8, 'high', 'low', 3, 'B+D>A+B>A+D>C+D>A+C>B+C', 0.50)]),
-    1: ('B+D>A+C>A+B>B+C>C+D>A+D',
-        [('competence', ('B',), 2.2, 'high', 'low', 5, 'A+C>C+D>A+B>B+D>B+C>A+D', 0.18),
-         ('synergy', ('B', 'C'), 1.4, 'low', 'high', 3, 'B+C>B+D>A+C>A+B>C+D>A+D', 0.78)]),
-    2: ('A+C>C+D>B+D>B+C>A+D>A+B',
-        [('synergy', ('B', 'C'), 1.4, 'low', 'high', 3, 'B+C>A+C>C+D>B+D>A+D>A+B', 0.14),
-         ('competence', ('B',), 7.5, 'low', 'high', 3, 'B+D>A+C>C+D>B+C>A+B>A+D', 0.34)]),
-    3: ('B+D>A+C>A+B>A+D>C+D>B+C',
-        [('synergy', ('A', 'D'), 1.4, 'low', 'high', 3, 'A+D>B+D>A+C>A+B>C+D>B+C', 1.68),
-         ('competence', ('D',), 2.2, 'high', 'low', 3, 'A+C>A+B>B+D>A+D>B+C>C+D', 1.20)]),
-    4: ('B+D>A+C>A+B>B+C>C+D>A+D',
-        [('synergy', ('B', 'D'), 0.8, 'high', 'low', 3, 'A+C>A+B>B+C>B+D>C+D>A+D', 0.78),
-         ('competence', ('B',), 2.1, 'high', 'low', 5, 'A+C>C+D>A+B>B+D>B+C>A+D', 0.12)]),
-    5: ('A+C>C+D>B+D>B+C>A+D>A+B',
-        [('competence', ('B',), 7.7, 'low', 'high', 3, 'B+D>A+C>C+D>B+C>A+B>A+D', 0.34),
-         ('synergy', ('A', 'C'), 0.8, 'high', 'low', 3, 'C+D>B+D>B+C>A+C>A+D>A+B', 0.08)]),
+# Probes in presentation order (PROBE_ORDERS).
+OVERALL_BALANCED = {
+    0: ('A+C>A+B>A+D>B+D>B+C>C+D',
+        [('competence', ('D',), 1.9, 'high', 'low', 2, 'A+C>A+B>B+C>A+D>B+D>C+D', 1.26),
+         ('synergy', ('A', 'D'), 1.4, 'low', 'high', 2, 'A+D>A+C>A+B>B+D>B+C>C+D', 0.04)]),
+    1: ('B+C>A+C>A+B>B+D>C+D>A+D',
+        [('competence', ('B',), 1.9, 'high', 'low', 4, 'A+C>B+C>C+D>A+B>A+D>B+D', 0.70),
+         ('synergy', ('A', 'D'), 1.4, 'low', 'high', 2, 'B+C>A+C>A+B>A+D>B+D>C+D', 0.78)]),
+    2: ('B+C>A+C>C+D>B+D>A+D>A+B',
+        [('synergy', ('A', 'C'), 0.8, 'high', 'low', 1, 'B+C>C+D>A+C>B+D>A+D>A+B', 0.08),
+         ('competence', ('B',), 8.5, 'low', 'high', 1, 'B+C>A+C>C+D>B+D>A+B>A+D', 0.34)]),
+    3: ('A+C>A+B>A+D>B+D>B+C>C+D',
+        [('synergy', ('B', 'D'), 1.4, 'low', 'high', 3, 'B+D>A+C>A+B>A+D>B+C>C+D', 0.10),
+         ('competence', ('D',), 1.9, 'high', 'low', 2, 'A+C>A+B>B+C>A+D>B+D>C+D', 1.26)]),
+    4: ('B+C>A+C>A+B>B+D>C+D>A+D',
+        [('synergy', ('B', 'D'), 1.4, 'low', 'high', 2, 'B+C>B+D>A+C>A+B>C+D>A+D', 0.78),
+         ('competence', ('B',), 1.9, 'high', 'low', 4, 'A+C>B+C>C+D>A+B>A+D>B+D', 0.70)]),
+    5: ('B+C>A+C>C+D>B+D>A+D>A+B',
+        [('competence', ('B',), 8.5, 'low', 'high', 1, 'B+C>A+C>C+D>B+D>A+B>A+D', 0.34),
+         ('synergy', ('B', 'C'), 0.8, 'high', 'low', 2, 'A+C>C+D>B+C>B+D>A+D>A+B', 0.08)]),
 }
 
 
@@ -521,10 +522,10 @@ def _true_order(attrs, block_index, domain):
     return order, gaps
 
 
-class TestP1Conditions(unittest.TestCase):
+class TestOverallBalancedConditions(unittest.TestCase):
     def test_twelve_conditions_in_probe_order(self):
         self.assertEqual(len(R.PROBE_CONDITIONS), len(S.BLOCK_PHASES))
-        for block_index, (_, expected) in P1.items():
+        for block_index, (_, expected) in OVERALL_BALANCED.items():
             probes = block_probes(block_index, block_conditions(block_index))
             got = [(p.change.kind, p.change.roles, p.change.value) for p in probes]
             self.assertEqual(got, [e[:3] for e in expected], block_index)
@@ -534,7 +535,7 @@ class TestP1Conditions(unittest.TestCase):
                     self.assertEqual(probe.change.domain, SCHEDULE[block_index])
 
     def test_ground_truth_kendall_and_no_ties(self):
-        for block_index, (baseline, expected) in P1.items():
+        for block_index, (baseline, expected) in OVERALL_BALANCED.items():
             domain = SCHEDULE[block_index]
             base_order, base_gaps = _true_order(ATTRS, block_index, domain)
             self.assertEqual('>'.join(base_order), baseline, block_index)
@@ -550,14 +551,14 @@ class TestP1Conditions(unittest.TestCase):
 
     def test_same_truth_for_every_animal_set(self):
         # roles, not animals, carry the attributes: each block's truth is the same with any group's animals
-        for block_index, (baseline, _) in P1.items():
+        for block_index, (baseline, _) in OVERALL_BALANCED.items():
             for group_index in range(len(STIM.animal_groups)):
                 order, _ = _true_order(ATTRS, group_index, SCHEDULE[block_index])
                 self.assertEqual('>'.join(order), baseline)
 
     def test_only_the_levels_are_shown(self):
         env = SimpleNamespace(stim=STIM, attrs=ATTRS)
-        for block_index, (_, expected) in P1.items():
+        for block_index, (_, expected) in OVERALL_BALANCED.items():
             group = tuple(STIM.animal_groups[block_index])
             roles = role_map(group, STIM.char_code)
             spec = RankingSpec('t', 'counterfactual', block_index, S.BLOCK_PHASES[block_index], group, roles)
@@ -577,28 +578,67 @@ class TestP1Conditions(unittest.TestCase):
 
     def test_direction_balance(self):
         directions = {}
-        for block_index, (_, expected) in P1.items():
+        for block_index, (_, expected) in OVERALL_BALANCED.items():
+            block_directions = []
             for kind, _, _, before, after, *_ in expected:
                 key = (kind, S.BLOCK_PHASES[block_index])
                 directions.setdefault(key, []).append(f"{before}>{after}")
+                block_directions.append(f"{before}>{after}")
+            self.assertEqual(sorted(block_directions), ['high>low', 'low>high'], block_index)
         all_directions = sum(directions.values(), [])
         self.assertEqual((all_directions.count('high>low'), all_directions.count('low>high')), (6, 6))
-        for kind in R.PROBE_KINDS:
-            per_kind = sum((d for (k, _), d in directions.items() if k == kind), [])
-            self.assertEqual(sorted(per_kind), ['high>low'] * 3 + ['low>high'] * 3, kind)
         for phase in set(S.BLOCK_PHASES):
             per_phase = sum((d for (_, p), d in directions.items() if p == phase), [])
             self.assertEqual(sorted(per_phase), ['high>low'] * 3 + ['low>high'] * 3, phase)
+        # Known limitation: direction is not balanced within probe type (competence 4 / 2, synergy 2 / 4).
+        for kind, n_high_to_low in (('competence', 4), ('synergy', 2)):
+            per_kind = sum((d for (k, _), d in directions.items() if k == kind), [])
+            self.assertEqual(per_kind.count('high>low'), n_high_to_low, kind)
+
+    def test_kendall_balance(self):
+        by_kind = {kind: [] for kind in R.PROBE_KINDS}
+        for block_index in range(len(S.BLOCK_PHASES)):
+            for kind, _, _, _, _, k, *_ in OVERALL_BALANCED[block_index][1]:
+                by_kind[kind].append(k)
+        self.assertEqual((sum(by_kind['competence']), sum(by_kind['synergy'])), (14, 12))
+        differences = [c - s for c, s in zip(by_kind['competence'], by_kind['synergy'])]
+        self.assertEqual(differences, [0, 2, 0, -1, 2, -1])
+        # Known limitation: the only within-block mismatch above 1 is in the two repairing blocks.
+        mismatched = {SCHEDULE[b] for b, diff in enumerate(differences) if abs(diff) > 1}
+        self.assertEqual(mismatched, {'repairing'})
+
+    def test_value_robustness(self):
+        """The revised ranking over the whole target level (Low 1.0–3.0, High 6.0–9.0, 0.01 steps,
+        exact ties skipped). Only repairing B→Low depends on the value (breakpoint 2.6, 80% of Low)."""
+        for block_index, (_, expected) in OVERALL_BALANCED.items():
+            domain = SCHEDULE[block_index]
+            for kind, roles, _, _, after, _, revised, _ in expected:
+                if kind != 'competence':
+                    continue
+                low_end = 1.0 if after == 'low' else 6.0
+                counts = {}
+                for step in range(201 if after == 'low' else 301):
+                    value = round(low_end + step * 0.01, 2)
+                    order, gaps = _true_order(ATTRS.with_change(Change(kind, roles, value, domain)), block_index,
+                                              domain)
+                    if min(gaps) > 1e-9:
+                        counts['>'.join(order)] = counts.get('>'.join(order), 0) + 1
+                share = counts[revised] / sum(counts.values())
+                if domain == 'repairing':
+                    self.assertEqual(len(counts), 2, block_index)
+                    self.assertAlmostEqual(share, 0.8, delta=0.01)
+                else:
+                    self.assertEqual(list(counts), [revised], block_index)
 
     def test_probes_start_from_the_original_attributes(self):
         original_competence = copy.deepcopy(ATTRS.competence)
         original_synergy = copy.deepcopy(ATTRS.synergy)
-        for block_index in P1:
+        for block_index in OVERALL_BALANCED:
             first, second = block_probes(block_index, block_conditions(block_index))
             after_first = ATTRS.with_change(first.change)
             alone = _true_order(ATTRS.with_change(second.change), block_index, SCHEDULE[block_index])[0]
             stacked = _true_order(after_first.with_change(second.change), block_index, SCHEDULE[block_index])[0]
-            self.assertEqual('>'.join(alone), P1[block_index][1][1][6])
+            self.assertEqual('>'.join(alone), OVERALL_BALANCED[block_index][1][1][6])
             self.assertNotEqual(alone, stacked, block_index)     # inheriting probe 1 would change the answer
         self.assertEqual(ATTRS.competence, original_competence)
         self.assertEqual(ATTRS.synergy, original_synergy)
@@ -766,7 +806,7 @@ class TestSharedBaselineScreen(ScreenBase):
         base_truth = true_values(ATTRS, items, 'cooking')
         comp_truth = true_values(ATTRS.with_change(Change('competence', ('C',), 8.5, domain='cooking')),
                                  items, 'cooking')
-        syn_truth = true_values(ATTRS.with_change(Change('synergy', ('B', 'C'), 1.4)), items, 'cooking')
+        syn_truth = true_values(ATTRS.with_change(Change('synergy', ('B', 'C'), 0.8)), items, 'cooking')
         for row, truth in ((b, base_truth), (r1, comp_truth), (r2, syn_truth)):
             self.assertEqual(row['true_values'], ';'.join(f"{k}:{v}" for k, v in truth.items()), row['ranking_id'])
         self.assertEqual(r1['true_order'].split('|')[0], 'A+C')
@@ -827,9 +867,9 @@ class TestSharedBaselineScreen(ScreenBase):
             self.assertEqual(json.load(f)['record']['change_kind'], 'synergy')
 
 
-class TestP1Screen(ScreenBase):
-    def test_all_blocks_group_b_order_with_p1(self):
-        """All six blocks in group B order with the default (P1) conditions. Probe 1 always moves
+class TestOverallBalancedScreen(ScreenBase):
+    def test_all_blocks_group_b_order_with_overall_balanced(self):
+        """All six blocks in group B order with the default (Overall-balanced) conditions. Probe 1 always moves
         the 2nd team to the top; probe 2 must still start from the untouched baseline."""
         one_block = [BASELINE_KEYS, CONTINUE, TestSharedBaselineScreen.MOVE_SECOND_TO_TOP,
                      CONTINUE, CONTINUE, _script('return')]
@@ -844,18 +884,44 @@ class TestP1Screen(ScreenBase):
         self.assertEqual(len(rows), 18)
         self.assertEqual(_check(rows), [])
         recs = {r['ranking_id']: r for r in rows}
+        events = {}
+        for event in self.rows('ranking_events.csv'):
+            events.setdefault(event['ranking_id'], []).append(event['event'])
         for position, block_index in enumerate(block_order('B')):
             baseline_row = recs[f"b{block_index}_baseline"]
             self.assertEqual(baseline_row['presentation_pos'], str(position))
-            self.assertEqual(baseline_row['true_order'].replace('|', '>'), P1[block_index][0])
+            self.assertEqual(baseline_row['true_order'].replace('|', '>'), OVERALL_BALANCED[block_index][0])
             roles = role_map(STIM.animal_groups[block_index], STIM.char_code)
-            for pos, (kind, target, value, before, level, _, revised, _) in enumerate(P1[block_index][1], start=1):
+            expected = OVERALL_BALANCED[block_index][1]
+            for pos, (kind, target, value, before, level, _, revised, _) in enumerate(expected, start=1):
                 row = recs[f"b{block_index}_probe{pos}_{kind}"]
                 self.assertEqual((row['change_roles'], row['change_value'], row['change_level_from'],
                                   row['change_level']), ('+'.join(target), str(value), before, level))
                 self.assertEqual(row['change_animals'], '+'.join(roles[r] for r in target))
                 self.assertEqual(row['initial_ranking'], baseline_row['final_ranking'])
                 self.assertEqual(row['true_order'].replace('|', '>'), revised)
+
+            # what behavioural scoring needs later: own baseline, revised rankings, RTs, condition labels
+            block_rows = [baseline_row] + [recs[f"b{block_index}_probe{pos}_{kind}"]
+                                           for pos, (kind, *_) in enumerate(expected, start=1)]
+            for row in block_rows:
+                self.assertEqual((row['status'], row['counterbalance_group'], row['baseline_id']),
+                                 ('complete', 'B', f"b{block_index}_baseline"))
+                self.assertEqual(row['probe_order'], '>'.join(PROBE_ORDERS[block_index]))
+                self.assertEqual(len(row['final_ranking'].split('|')), 6)
+                self.assertEqual([row[f"rank{i}"] for i in range(1, 7)], row['final_ranking'].split('|'))
+                for field in ('onset_global', 'first_key_rt', 'confirm_rt', 'confirm_global', 'total_rt'):
+                    self.assertNotEqual(row[field], '', (row['ranking_id'], field))
+                self.assertEqual(events[row['ranking_id']][-1], 'confirm')
+                self.assertTrue((self.tmp / 'rankings' / f"{row['ranking_id']}.json").exists())
+            for pos, row in enumerate(block_rows[1:], start=1):
+                kind = row['change_kind']
+                self.assertEqual((row['ranking_type'], row['probe_pos']), ('counterfactual', str(pos)))
+                self.assertEqual(row['change_domain'], SCHEDULE[block_index] if kind == 'competence' else '')
+                self.assertNotEqual(row['change_rt'], '')
+                self.assertEqual(row['reset_rt'] == '', pos == 1)              # reset screen only before probe 2
+            self.assertEqual((block_rows[1]['kendall_from_initial'], block_rows[2]['kendall_from_initial']),
+                             ('1', '0'))
 
 
 if __name__ == '__main__':

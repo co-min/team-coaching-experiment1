@@ -12,7 +12,7 @@ assessments.py
 각각 원래 속성값에 따로 적용됩니다(Attributes.with_change). 기준 순위가 완료되지
 않으면(시간 초과 등) 수정 순위는 진행하지 않습니다 — 빈 자리를 채워 넣지 않습니다.
 
-블록의 phase, 순위 도메인, probe 순서, 가상 변화 조건(P1)은 모두 "원래 블록 번호"로
+블록의 phase, 순위 도메인, probe 순서, 가상 변화 조건(Overall-balanced)은 모두 "원래 블록 번호"로
 스케줄에서 찾습니다 (config.ranking). 제시 위치(presentation_pos)는 기록에만 쓰입니다.
 
 숨은 속성(시너지 / 능력)은 순위로 묻지 않습니다. 그 평가는 별도 모듈의
@@ -109,7 +109,7 @@ class BlockRankings:
 def block_conditions(block_index: int) -> Dict[str, ProbeCondition]:
     """이 블록의 실험용 가상 변화 조건 {'competence': ..., 'synergy': ...}.
 
-    config.ranking.PROBE_CONDITIONS[block_index] (구성 P1) 에서 "원래 블록 번호"로 찾습니다.
+    config.ranking.PROBE_CONDITIONS[block_index] (Overall-balanced 구성) 에서 "원래 블록 번호"로 찾습니다.
     """
     conditions = {}
     for kind, (roles, value) in PROBE_CONDITIONS[block_index].items():

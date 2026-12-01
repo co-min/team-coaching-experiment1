@@ -31,29 +31,46 @@ PROBE_ORDERS = (
 )
 PROBE_KINDS = ('competence', 'synergy')
 
-# ─── Counterfactual probe conditions (configuration P1, selected 2026-11-25) ─
+# ─── Counterfactual probe conditions (Overall-balanced, selected 2026-12-01) ─
 # Hypothetical change of each probe, block 0 first: {kind: (role codes, new value)}.
-# Values are on the original stimulus-table scale and all occur in the tables.
-# A competence change applies to the block's ranking domain (above); a synergy
-# change has no domain. Each change is applied on its own to the original
-# attributes. Participants see only the new level (low / high), never the value.
-# Roles A–D are mapped to the block's animals at run time.
+# Values are on the original stimulus-table scale and all occur in the tables
+# (synergy table with B+C = 1.4, B+D = 0.8). A competence change applies to the
+# block's ranking domain (above); a synergy change has no domain. Each change is
+# applied on its own to the original attributes. Participants see only the old
+# and new level (low / high), never the value. Roles A–D are mapped to the
+# block's animals at run time.
 # Looked up by original block ID (task.ranking.assessments.block_conditions).
-# Source and metrics: analysis/counterfactual/results/selected_configuration_p1.csv
-#   block  probe 1                          probe 2
+#
+# Why Overall-balanced (replaces configuration P1 of 2026-11-25, which was chosen
+# for the previous synergy table):
+#   - every revised ranking holds over ≥ 80% of its target level (10 of 12 over
+#     100%), so the correct answer barely depends on the hidden value a
+#     participant imagines (only repairing B→Low has a breakpoint, at 2.6)
+#   - no new near-ties (< 0.5), no exact ties, no first↔last reversals
+#   - each block pairs one High→Low with one Low→High change; 6 / 12 High→Low,
+#     3 / 6 in each phase
+#   - Kendall distance competence 14 vs synergy 12 in total, competence larger in
+#     2 blocks and smaller in 2, so there is no one-sided difference
+# Known limitations (details: analysis/counterfactual/results/overall_balanced/README.md):
+#   Kendall mismatch of 2 in both repairing blocks; direction within type is
+#   4 / 2 (competence) and 2 / 4 (synergy), so direction is tied to probe type
+#   and domain; the same competence change repeats in the two blocks of each
+#   domain (once visible, once hidden); repairing B→Low is value-dependent.
+#
+#   block  domain     probe 1 (PROBE_ORDERS)               probe 2                              K comp / syn
 PROBE_CONDITIONS = (
-    {'competence': (('C',), 7.5),        # b0  cf024 C cooking 2.2→7.5 (L→H)  cf040 A+C 1.4→0.8 (H→L)
-     'synergy':    (('A', 'C'), 0.8)},
-    {'competence': (('B',), 2.2),        # b1  cf062 B repairing 8.2→2.2 (H→L)  cf094 B+C 0.8→1.4 (L→H)
-     'synergy':    (('B', 'C'), 1.4)},
-    {'competence': (('B',), 7.5),        # b2  cf144 B+C 0.8→1.4 (L→H)  cf114 B tennis 2.0→7.5 (L→H)
-     'synergy':    (('B', 'C'), 1.4)},
-    {'competence': (('D',), 2.2),        # b3  cf043 A+D 0.8→1.4 (L→H)  cf032 D cooking 7.5→2.2 (H→L)
+    {'competence': (('D',), 1.9),        # b0  cooking    D 7.5→1.9 (H→L)          A+D 0.8→1.4 (L→H)    2 / 2
      'synergy':    (('A', 'D'), 1.4)},
-    {'competence': (('B',), 2.1),        # b4  cf095 B+D 1.4→0.8 (H→L)  cf061 B repairing 8.2→2.1 (H→L)
-     'synergy':    (('B', 'D'), 0.8)},
-    {'competence': (('B',), 7.7),        # b5  cf115 B tennis 2.0→7.7 (L→H)  cf139 A+C 1.4→0.8 (H→L)
+    {'competence': (('B',), 1.9),        # b1  repairing  B 8.2→1.9 (H→L)          A+D 0.8→1.4 (L→H)    4 / 2
+     'synergy':    (('A', 'D'), 1.4)},
+    {'competence': (('B',), 8.5),        # b2  tennis     A+C 1.4→0.8 (H→L)        B 2.0→8.5 (L→H)      1 / 1
      'synergy':    (('A', 'C'), 0.8)},
+    {'competence': (('D',), 1.9),        # b3  cooking    B+D 0.8→1.4 (L→H)        D 7.5→1.9 (H→L)      2 / 3
+     'synergy':    (('B', 'D'), 1.4)},
+    {'competence': (('B',), 1.9),        # b4  repairing  B+D 0.8→1.4 (L→H)        B 8.2→1.9 (H→L)      4 / 2
+     'synergy':    (('B', 'D'), 1.4)},
+    {'competence': (('B',), 8.5),        # b5  tennis     B 2.0→8.5 (L→H)          B+C 1.4→0.8 (H→L)    1 / 2
+     'synergy':    (('B', 'C'), 0.8)},
 )
 
 # ─── Input ───────────────────────────────────────────────────────────────────
