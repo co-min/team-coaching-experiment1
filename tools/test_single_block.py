@@ -16,7 +16,6 @@ Test-only differences from main.py
     - windowed; LabJack and Neon off unless --labjack / --neon
     - no subject dialog: --subject (default 'test')
     - output: data/test_single_block/block{N}_{session}/sub-{id}/  (never data/sub-{id}/)
-    - the ranking runs after the end estimate, which main.py does not do yet
 
 The probes use the block's Overall-balanced conditions (config/ranking.py PROBE_CONDITIONS, looked up
 by original block ID); the run prints each change with the block's animals and the level shown.
@@ -201,7 +200,6 @@ def main() -> None:
         S.MODE_ENG = True
 
     import main as experiment
-    from config.ranking_strings import rt
     from hardware.events import on_task_start
     from hardware.frame_marker import init_marker
     from hardware.labjack import close_labjack
@@ -209,11 +207,7 @@ def main() -> None:
     from recording.stimuli_loader import load_stimuli
     from recording.writers import get_subject_dir, save_session_metadata
     from task.block import BlockEnv
-    from task.ranking.assessments import RankingEnv, block_conditions, run_block_rankings
-    from task.ranking.inputs import KeySource
-    from task.ranking.items import load_attributes
-    from task.ranking.view import key_names
-    from task.screens.instructions import show_instructions
+    from task.ranking.assessments import block_conditions
     from task.session import create_window
     from task.visuals import VisualObjectFactory
 
@@ -250,17 +244,12 @@ def main() -> None:
     env = BlockEnv(win=win, global_clock=global_clock, factory=factory, stim=stim,
                    subject_id=args.subject, handle=handle, neon_client=neon_client,
                    schedule_version=schedule_version, session_id=session_id)
-    ranking_env = RankingEnv(win=win, global_clock=global_clock, source=KeySource(), stim=stim,
-                             attrs=load_attributes(stim.synergy), subject_id=args.subject,
-                             subject_dir=subject_dir, session_id=session_id)
     cumulative = {'total': 0, 'phase': 0, **{d: 0 for d in S.DOMAINS}}
 
     try:
         on_task_start(neon_client, handle)
-        # Trials 1–15 with the middle (after 7) and end (after 15) estimates.
+        # Trials 1–15 with the middle / end estimates, then the ranking (intro, baseline, probe 1, reset, probe 2).
         experiment.run_block(env, block_id, 0, 1, schedule, cumulative)
-        show_instructions(win, rt("rank_intro_performance", key=key_names()['select']), advance_key='space')
-        run_block_rankings(ranking_env, block_id, 0, conditions)
     finally:
         neon_client.close(S.NEON_SHUTDOWN_FLUSH_TIMEOUT_S)
         save_neon_event_log(subject_dir, neon_client.event_log)

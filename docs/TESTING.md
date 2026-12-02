@@ -10,7 +10,8 @@
 | 화면 하나만 미리보기 | `python -m tools.preview_*` | 직접 | 짧음 |
 | 세션 전체 (6블록) | `python main.py` | 직접 | 실험 전체 |
 
-> 6블록 전체를 키 입력 없이 자동으로 끝까지 돌리는 시뮬레이션은 아직 없다.
+> 6블록 세션 전체(A·B 두 그룹)는 `tests/test_experiment_flow.py`가 키 입력 없이 끝까지 돌린다.
+> 단, 학습 trial은 가짜(무응답)이고 estimate·ranking 화면은 실제 화면이다.
 
 ---
 
@@ -26,8 +27,9 @@ python -m unittest tests.test_ranking -v       # 하나만
 | `test_counterbalance.py` | 블록 순서 A/B 카운터밸런스 규칙 | 없음 |
 | `test_forced_first_schedule.py` | forced-first CSV 균형·도메인 순서·동물 그룹 | 없음 |
 | `test_estimate.py` | estimate 문항·정답·저장 | 열림 |
-| `test_ranking.py` | ranking / probe 조건·저장 | 열림 |
+| `test_ranking.py` | ranking / probe 조건·저장, ranking LabJack 코드·Neon 이벤트 | 열림 |
 | `test_trial_flow.py` | Phase 1/2 trial을 가짜 키 입력으로 실제 실행, LabJack 코드·Neon 이벤트 확인 (~1분) | 열림 |
+| `test_experiment_flow.py` | `main.main()` 세션 전체를 A·B 그룹으로 실행: 블록 순서, estimate → ranking → 다음 블록, rankings.csv, LabJack·Neon 순서 (~1분) | 열림 |
 
 - `test_trial_flow`는 `send_trigger`를 기록기로 바꾸고 Neon은 `FakeNeon`을 쓰므로 하드웨어로는 아무것도 나가지 않는다.
 - 창이 뜨는 테스트 중에는 마우스/키보드를 건드리지 않는다.
@@ -51,7 +53,6 @@ python -m tools.test_single_block --block 3 --subject pilot01 --labjack --neon
 
 - 창 모드, 피험자 입력창 없음 (`--subject`, 기본값 `test`)
 - 카운터밸런스 무시: 항상 "block 1 / 1", 휴식 화면 없음
-- ranking은 `main.py`에는 아직 연결 안 됨 — 이 도구에서만 돈다
 - 시작 시 해당 블록의 probe 조건(변경 내용, 동물, 표시 레벨)을 출력
 - 저장: `data/test_single_block/block{N}_{session}/sub-{id}/` (실제 데이터 폴더와 분리)
 - 끝나면 저장된 trials / estimates / rankings를 스케줄과 자동 대조해서 문제를 출력

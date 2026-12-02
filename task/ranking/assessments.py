@@ -3,7 +3,7 @@ assessments.py
 --------------
 평가(assessment) 하나를 처음부터 끝까지 실행하고, 각 순위의 결과를 저장합니다.
 
-    run_block_rankings  블록 끝: 공유 기준(baseline) 팀 점수 순위 1번
+    run_block_rankings  블록 끝: 안내 화면 → 공유 기준(baseline) 팀 점수 순위 1번
                         → probe 1: 가상 변화 안내 → 수정 순위 (기준 순위에서 출발)
                         → "원래 상황으로" 안내
                         → probe 2: 가상 변화 안내 → 수정 순위 (다시 기준 순위에서 출발)
@@ -24,6 +24,17 @@ High / Medium / Low 평가 페이지가 맡습니다.
 선택지 표시 순서는 (참가자 id, ranking_id) 로 만든 seed 로 섞습니다.
 그래서 같은 참가자·같은 순위는 언제 다시 실행해도 같은 순서가 나오고(재현 가능),
 그 순서는 결과에 기록됩니다.
+
+LabJack / Neon 이벤트 (hardware/events.py, 코드 P1 / P2 는 "원래 블록"의 phase)
+    안내 화면 flip            11 / 12   P{p}_BLOCK_{bb}_RANKING_START
+    기준 순위 첫 flip         13 / 14   ..._RANKING_BASELINE_ONSET
+    가상 변화 화면 첫 flip    15 / 16   ..._RANKING_PROBE{n}_{KIND}_CHANGE_ONSET
+    "원래 상황으로" 첫 flip   17 / 18   ..._RANKING_RESET_ONSET          (probe 2 앞)
+    수정 순위 첫 flip         21 / 22   ..._RANKING_PROBE{n}_{KIND}_ONSET
+    Enter 로 제출             23 / 24   ..._RANKING_{BASELINE|PROBE{n}_{KIND}}_CONFIRM
+    시간 초과 / Esc           Neon 만   ..._{화면}_TIMEOUT / ..._{화면}_ABORTED
+    순위 평가 끝              31 / 32   ..._RANKING_END_{COMPLETE|TIMEOUT|ABORTED}
+화면 안의 키 입력 하나하나는 보내지 않습니다 (ranking_events.csv 에 있음).
 """
 
 import random
@@ -31,18 +42,25 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
-from config.ranking import PROBE_CONDITIONS
+from config.ranking import PROBE_CONDITIONS, RANKING_KEYS
 from config.ranking_strings import rt
 from config.settings import BLOCK_PHASES
+from hardware.events import (
+    PHASE_INT, callonflip_ranking_onset, callonflip_ranking_start, on_ranking_confirm, on_ranking_end,
+    on_ranking_no_response,
+)
+from hardware.neon import NullNeonClient
 from recording.ranking_writers import save_ranking
 from recording.stimuli_loader import StimulusSet
 from task.ranking.flow import (
-    COMPLETE, RankingResult, run_revised_ranking, run_sequential_ranking, show_change_screen, show_reset_screen,
+    ABORTED, COMPLETE, RankingResult, run_revised_ranking, run_sequential_ranking, show_change_screen,
+    show_reset_screen,
 )
-from task.ranking.items import Attributes, Change, RankItem, RankingSpec, pair_items, role_map
+from task.ranking.items import Attributes, Change, RankItem, RankingSpec, load_attributes, pair_items, role_map
 from task.ranking.record import build_ranking_record
 from task.ranking.schedule import probe_order, ranking_domain
-from task.ranking.view import ChangeDisplay, domain_label
+from task.ranking.view import ChangeDisplay, domain_label, key_names
+from task.screens.instructions import show_instructions
 
 
 @dataclass
@@ -57,6 +75,21 @@ class RankingEnv:
     subject_dir:  Path                      # 결과 파일을 쓸 폴더
     session_id:   Optional[str] = None
     counterbalance_group: Optional[str] = None   # 'A' | 'B' (task.schedule.counterbalance_group)
+    lj_handle:    Any = None                # LabJack 핸들. None 이면 TTL 을 보내지 않음
+    neon:         Any = field(default_factory=NullNeonClient)   # Neon 이벤트 (기본: 보내지 않음)
+
+
+def make_ranking_env(win, global_clock, stim: StimulusSet, subject_id: str, subject_dir: Path,
+                     session_id: Optional[str] = None, lj_handle=None, neon=None,
+                     counterbalance_group: Optional[str] = None) -> RankingEnv:
+    """실제 키보드(RANKING_KEYS)와 원래 자극 표의 속성값으로 RankingEnv 를 만듭니다."""
+    from task.ranking.inputs import KeySource
+    if neon is None:
+        neon = NullNeonClient()
+    return RankingEnv(win=win, global_clock=global_clock, source=KeySource(), stim=stim,
+                      attrs=load_attributes(stim.synergy), subject_id=subject_id, subject_dir=subject_dir,
+                      session_id=session_id, counterbalance_group=counterbalance_group,
+                      lj_handle=lj_handle, neon=neon)
 
 
 @dataclass(frozen=True)
@@ -217,19 +250,44 @@ def change_display(env: RankingEnv, spec: RankingSpec, change: Change) -> tuple:
 # ── 진입점 ────────────────────────────────────────────────────────────────────
 
 def run_block_rankings(env: RankingEnv, block_index: int, presentation_pos: int,
-                       conditions: Optional[Mapping[str, ProbeCondition]] = None) -> BlockRankings:
-    """블록 끝의 순위 평가 전체: 공유 기준 순위 → probe 1 → 변화 취소 안내 → probe 2.
+                       conditions: Optional[Mapping[str, ProbeCondition]] = None,
+                       show_intro: bool = True) -> BlockRankings:
+    """블록 끝의 순위 평가 전체: 안내 → 공유 기준 순위 → probe 1 → 변화 취소 안내 → probe 2.
 
     block_index      : 원래 블록 번호. phase·도메인·probe 순서·가상 변화 조건은 이것으로 찾습니다.
     presentation_pos : 이 참가자에게 이 블록이 몇 번째로 제시되는지 (0부터, 기록용)
     conditions       : {'competence': ..., 'synergy': ...} 가상 변화 조건.
                        None 이면 실험용 조건 block_conditions(block_index) (테스트만 다른 값을 넘김)
+    show_intro       : False 면 안내 화면을 건너뜀 (테스트). 시작 이벤트는 그때 기준 순위의 첫 flip 에 나감
     반환              : BlockRankings
     부작용            : 순위마다 즉시 파일에 저장합니다 (중간에 중단돼도 앞의 결과는 남음).
+                       LabJack / Neon 이벤트를 보냅니다 (모듈 설명 참고).
 
     기준 순위가 완료(complete)되지 않으면 — 중단이든 시간 초과든 — 일부만 고른
     순위를 그대로 저장하고 수정 순위는 진행하지 않습니다.
+    Esc 로 중단되면 out.aborted 가 True 이고, 그 다음은 호출하는 쪽이 정합니다.
     """
+    phase_number = PHASE_INT[BLOCK_PHASES[block_index]]
+
+    # 시작 이벤트는 다음 flip 에: 안내 화면, 또는 안내가 없으면 기준 순위의 첫 화면.
+    callonflip_ranking_start(env.win, env.neon, env.lj_handle, phase_number, block_index)
+    if show_intro:
+        show_instructions(env.win, rt("rank_intro_performance", key=key_names()['select']),
+                          advance_key=RANKING_KEYS['select'][0])
+
+    out = _run_rankings(env, block_index, presentation_pos, conditions)
+
+    if out.aborted:
+        outcome = ABORTED
+    else:
+        outcome = out.baseline.status      # complete, 또는 기준 순위가 시간 초과면 timeout
+    on_ranking_end(env.neon, env.lj_handle, phase_number, block_index, outcome)
+    return out
+
+
+def _run_rankings(env: RankingEnv, block_index: int, presentation_pos: int,
+                  conditions: Optional[Mapping[str, ProbeCondition]]) -> BlockRankings:
+    """run_block_rankings 의 본체: 기준 순위 → probe 들. 안내 화면과 시작·끝 이벤트는 바깥에서."""
     phase = BLOCK_PHASES[block_index]
     domain = ranking_domain(block_index)
     if conditions is None:
@@ -243,8 +301,9 @@ def run_block_rankings(env: RankingEnv, block_index: int, presentation_pos: int,
                           counterbalance_group=env.counterbalance_group,
                           probe_order='>'.join(probe_order(block_index)))
     prompt = rt("rank_prompt_performance", domain=domain_label(domain))
+    on_onset, on_end = _ranking_events(env, block_index, 'baseline', 'BASELINE')
     baseline = run_sequential_ranking(env.win, env.global_clock, env.source, baseline_spec,
-                                      _shuffled(env, baseline_spec), prompt)
+                                      _shuffled(env, baseline_spec), prompt, on_onset=on_onset, on_end=on_end)
     _save(env, baseline)
     out = BlockRankings(baseline, aborted=baseline.aborted)
     if baseline.status != COMPLETE:
@@ -257,8 +316,10 @@ def run_block_rankings(env: RankingEnv, block_index: int, presentation_pos: int,
     for probe in probes:
         reset = None
         if probe.position > 1:
-            reset = show_reset_screen(env.win, env.global_clock, env.source, domain)
+            on_onset, _ = _ranking_events(env, block_index, 'reset', 'RESET', probe.position)
+            reset = show_reset_screen(env.win, env.global_clock, env.source, domain, on_onset=on_onset)
             if reset['aborted']:
+                _static_screen_aborted(env, block_index, 'RESET', probe.position)
                 out.aborted = True
                 return out
 
@@ -273,6 +334,40 @@ def run_block_rankings(env: RankingEnv, block_index: int, presentation_pos: int,
     return out
 
 
+def _probe_screen(probe: Probe) -> str:
+    """probe 의 Neon 라벨 부분, 예) 'PROBE1_COMPETENCE'."""
+    return f"PROBE{probe.position}_{probe.change.kind.upper()}"
+
+
+def _ranking_events(env: RankingEnv, block_index: int, kind: str, screen: str,
+                    probe_pos: Optional[int] = None) -> tuple:
+    """화면 하나의 (on_onset, on_end) — flow.py 가 정해진 순간에 부르는 하드웨어 이벤트.
+
+    kind   : 'baseline' | 'change' | 'reset' | 'revised' (TTL 코드를 고름)
+    screen : Neon 라벨 부분 ('BASELINE', 'RESET', 'PROBE1_SYNERGY_CHANGE', 'PROBE1_SYNERGY' 등)
+    on_end(status) : 제출(complete) → TTL + Neon CONFIRM, 시간 초과·중단 → Neon 만
+    """
+    phase_number = PHASE_INT[BLOCK_PHASES[block_index]]
+
+    def on_onset():
+        callonflip_ranking_onset(env.win, env.neon, env.lj_handle, phase_number, block_index, kind, screen,
+                                 probe_pos)
+
+    def on_end(status):
+        if status == COMPLETE:
+            on_ranking_confirm(env.neon, env.lj_handle, phase_number, block_index, screen, probe_pos)
+        else:
+            on_ranking_no_response(env.neon, phase_number, block_index, screen, status, probe_pos)
+
+    return on_onset, on_end
+
+
+def _static_screen_aborted(env: RankingEnv, block_index: int, screen: str, probe_pos: int) -> None:
+    """안내 화면(가상 변화 / 원래 상황으로)에서 Esc: Neon 에만 알림."""
+    phase_number = PHASE_INT[BLOCK_PHASES[block_index]]
+    on_ranking_no_response(env.neon, phase_number, block_index, screen, ABORTED, probe_pos)
+
+
 def _run_probe(env: RankingEnv, baseline_spec: RankingSpec, probe: Probe, original: Sequence[RankItem],
                reset: Optional[Dict]) -> Optional[RankingResult]:
     """probe 하나: 가상 변화 안내 → 수정 순위(original 에서 출발) → 저장.
@@ -283,13 +378,21 @@ def _run_probe(env: RankingEnv, baseline_spec: RankingSpec, probe: Probe, origin
     spec = replace(baseline_spec, ranking_id=f"b{baseline_spec.block_index}_probe{probe.position}_{probe.change.kind}",
                    ranking_type='counterfactual', probe_pos=probe.position, change=probe.change)
 
+    block_index = baseline_spec.block_index
+    screen = _probe_screen(probe)
+
     display, level_from, level = change_display(env, spec, probe.change)
-    change_screen = show_change_screen(env.win, env.global_clock, env.source, display, probe.domain)
+    on_onset, _ = _ranking_events(env, block_index, 'change', f"{screen}_CHANGE", probe.position)
+    change_screen = show_change_screen(env.win, env.global_clock, env.source, display, probe.domain,
+                                       on_onset=on_onset)
     if change_screen['aborted']:
+        _static_screen_aborted(env, block_index, f"{screen}_CHANGE", probe.position)
         return None
 
+    on_onset, on_end = _ranking_events(env, block_index, 'revised', screen, probe.position)
     revised = run_revised_ranking(env.win, env.global_clock, env.source, spec, list(original),
-                                  rt("rank_prompt_revised", domain=domain_label(probe.domain)), display)
+                                  rt("rank_prompt_revised", domain=domain_label(probe.domain)), display,
+                                  on_onset=on_onset, on_end=on_end)
 
     # 안내 화면들의 시간 정보를 수정 순위 결과에 붙여 저장
     revised.change_onset_global = _rounded(change_screen['onset'])

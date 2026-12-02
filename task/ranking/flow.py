@@ -13,6 +13,11 @@ flow.py
     t_global : 세션 전체 시계(global_clock) 기준 = onset_global + rt
 키 입력 하나하나가 이벤트 로그 한 줄이 됩니다.
 여기서는 파일을 쓰지 않습니다 — 저장은 record.py / recording/ranking_writers.py.
+
+LabJack / Neon 이벤트도 여기서 직접 보내지 않습니다. 호출하는 쪽(assessments.py)이 넘긴
+on_onset / on_end 를 정해진 순간에 부를 뿐입니다.
+    on_onset()        화면의 첫 flip 직전 (win.callOnFlip 으로 그 flip 에 맞춰 등록할 수 있음)
+    on_end(status)    순위 화면이 끝난 즉시 — 제출 키를 누른 순간, 확인 모습(CONFIRM_FEEDBACK_S) 전
 """
 
 from dataclasses import dataclass, field
@@ -194,13 +199,16 @@ def _show_confirmation_feedback(win, draw: Callable[[bool], None]) -> None:
 
 def _run_screen(win, global_clock, source, draw: Callable[[bool], None],
                 handle: Callable[[str, float], Optional[Dict]], snapshot: Callable[[], List[RankItem]],
-                can_confirm: Callable[[], bool]) -> Dict:
+                can_confirm: Callable[[], bool], on_onset: Optional[Callable[[], None]] = None,
+                on_end: Optional[Callable[[str], None]] = None) -> Dict:
     """두 순위 화면이 함께 쓰는 "그리기 → 키 읽기" 반복 루프.
 
     draw(confirmed)  : 현재 상태를 그림 (confirmed=True 면 제출 확인 모습)
     handle(action, rt): 동작을 상태에 적용하고 outcome 을 반환. 할 수 없는 동작이면 None
     snapshot()       : 현재 순위 목록 (로그의 ranking_state 열에 씀)
     can_confirm()    : 지금 제출할 수 있는지
+    on_onset()       : 첫 flip 직전에 한 번 (없으면 생략)
+    on_end(status)   : 화면이 끝난 즉시 한 번, 확인 모습을 보여 주기 전 (없으면 생략)
 
     반환: {'status', 'onset', 'end_rt', 'rows'}
         onset  : 화면이 처음 나타난 flip 의 global_clock 시각
@@ -218,6 +226,8 @@ def _run_screen(win, global_clock, source, draw: Callable[[bool], None],
     event.clearEvents()
     source.start(win)
     stamp_on_flip(win, global_clock, onsets, 'onset')
+    if on_onset:
+        on_onset()
     draw(False)
     win.flip()
     log.add('onset', 0.0, snapshot())
@@ -242,7 +252,9 @@ def _run_screen(win, global_clock, source, draw: Callable[[bool], None],
             draw(False)
             win.flip()
 
-    # ── 끝: 제출했을 때만 확인 모습을 잠깐 보여 줌 ──
+    # ── 끝: 이벤트를 먼저 보내고(키 입력 시각에 가깝게), 제출했을 때만 확인 모습을 잠깐 보여 줌 ──
+    if on_end:
+        on_end(status)
     if status == COMPLETE:
         _show_confirmation_feedback(win, draw)
     event.clearEvents()
@@ -252,7 +264,8 @@ def _run_screen(win, global_clock, source, draw: Callable[[bool], None],
 # ── 화면별 실행 함수 ──────────────────────────────────────────────────────────
 
 def run_sequential_ranking(win, global_clock, source, spec: RankingSpec, options: Sequence[RankItem],
-                           prompt: str) -> RankingResult:
+                           prompt: str, on_onset: Optional[Callable[[], None]] = None,
+                           on_end: Optional[Callable[[str], None]] = None) -> RankingResult:
     """1위부터 차례로 골라 순위를 매기는 화면을 실행합니다.
 
     win, global_clock : PsychoPy 창과 세션 시계
@@ -260,6 +273,7 @@ def run_sequential_ranking(win, global_clock, source, spec: RankingSpec, options
     spec              : 이 순위의 식별 정보
     options           : 선택지 표시 순서 (위 → 아래). 이미 섞여 있어야 합니다.
     prompt            : 맨 위 안내 문장
+    on_onset, on_end  : 하드웨어 이벤트용 (모듈 설명 참고). 없으면 아무것도 보내지 않음
     반환               : RankingResult (완료 전에 끝나면 final 은 일부만)
 
     키: up/down = 커서 이동, select = 고르기, undo = 마지막 고른 것 취소,
@@ -289,18 +303,20 @@ def run_sequential_ranking(win, global_clock, source, spec: RankingSpec, options
         return state.complete
 
     screen = _run_screen(win, global_clock, source, draw=draw, handle=handle, snapshot=snapshot,
-                         can_confirm=can_confirm)
+                         can_confirm=can_confirm, on_onset=on_onset, on_end=on_end)
     return RankingResult(spec=spec, display_order=list(options), initial=[], final=list(state.ranking),
                          status=screen['status'], onset_global=screen['onset'], end_rt=screen['end_rt'],
                          key_backend=source.backend, events=_with_global(screen['rows'], screen['onset']))
 
 
 def run_revised_ranking(win, global_clock, source, spec: RankingSpec, initial: Sequence[RankItem],
-                        prompt: str, change: ChangeDisplay) -> RankingResult:
+                        prompt: str, change: ChangeDisplay, on_onset: Optional[Callable[[], None]] = None,
+                        on_end: Optional[Callable[[str], None]] = None) -> RankingResult:
     """이전 순위(initial, 1위가 맨 앞)에서 출발해 고치는 화면을 실행합니다.
 
     아무것도 바꾸지 않고 그대로 제출해도 됩니다.
     change : 화면 오른쪽에 보여 줄 가상 변화
+    on_onset, on_end : run_sequential_ranking 과 같음
 
     키: up/down = 커서 이동 (집은 상태면 대상을 한 칸 이동),
         select = 집기/내려놓기, undo = 마지막 한 칸 이동 취소,
@@ -330,33 +346,37 @@ def run_revised_ranking(win, global_clock, source, spec: RankingSpec, initial: S
         return not state.held
 
     screen = _run_screen(win, global_clock, source, draw=draw, handle=handle, snapshot=snapshot,
-                         can_confirm=can_confirm)
+                         can_confirm=can_confirm, on_onset=on_onset, on_end=on_end)
     return RankingResult(spec=spec, display_order=list(initial), initial=list(initial), final=list(state.order),
                          status=screen['status'], onset_global=screen['onset'], end_rt=screen['end_rt'],
                          key_backend=source.backend, events=_with_global(screen['rows'], screen['onset']),
                          n_relocations=state.n_relocations)
 
 
-def show_change_screen(win, global_clock, source, change: ChangeDisplay, domain: Optional[str]) -> Dict:
+def show_change_screen(win, global_clock, source, change: ChangeDisplay, domain: Optional[str],
+                       on_onset: Optional[Callable[[], None]] = None) -> Dict:
     """가상 변화를 알려 주는 화면. select 또는 confirm 키로 넘어갑니다.
 
     반환: {'onset': 화면이 나타난 global 시각, 'rt': 넘어간 rt(소수 5자리), 'aborted': Esc 로 중단했는지}
     이 화면은 이벤트 로그를 남기지 않고, onset 과 rt 만 수정 순위 기록에 들어갑니다.
+    on_onset : 첫 flip 직전에 한 번 (하드웨어 이벤트용)
     """
     stims = change_screen_stims(win, change, domain, continue_key=key_names()['select'])
-    return _show_static_screen(win, global_clock, source, stims)
+    return _show_static_screen(win, global_clock, source, stims, on_onset)
 
 
-def show_reset_screen(win, global_clock, source, domain: Optional[str]) -> Dict:
+def show_reset_screen(win, global_clock, source, domain: Optional[str],
+                      on_onset: Optional[Callable[[], None]] = None) -> Dict:
     """두 probe 사이: 앞의 가상 변화가 더 이상 적용되지 않음을 알리는 화면.
 
     반환과 키는 show_change_screen 과 같습니다.
     """
     stims = reset_screen_stims(win, domain, continue_key=key_names()['select'])
-    return _show_static_screen(win, global_clock, source, stims)
+    return _show_static_screen(win, global_clock, source, stims, on_onset)
 
 
-def _show_static_screen(win, global_clock, source, stims: Sequence) -> Dict:
+def _show_static_screen(win, global_clock, source, stims: Sequence,
+                        on_onset: Optional[Callable[[], None]] = None) -> Dict:
     """stims 를 그리고 select / confirm(넘어가기) 또는 quit(중단) 를 기다립니다.
 
     키는 첫 flip(화면이 실제로 나타난 뒤)부터 받습니다. 그 전에 읽으면 키 시계가
@@ -367,6 +387,8 @@ def _show_static_screen(win, global_clock, source, stims: Sequence) -> Dict:
     event.clearEvents()
     source.start(win)
     stamp_on_flip(win, global_clock, onsets, 'onset')
+    if on_onset:
+        on_onset()
 
     while True:
         for stim in stims:

@@ -1,5 +1,6 @@
-"""Block-level trial orchestration — schedule execution, scoring, I/O, and the
-attribute estimates between trials (after trial 7 and after the last trial).
+"""Block-level trial orchestration — schedule execution, scoring, I/O, the
+attribute estimates between trials (after trial 7 and after the last trial),
+and the end-of-block ranking (run_block_ranking, called by main.run_block).
 
 Two numbers describe a block; keep them apart:
     block_index      original block ID (0–5). Decides the phase, animals, trial
@@ -27,6 +28,7 @@ from recording.writers import (
 from task.estimate.items import checkpoint_after_trial
 from task.estimate.run import make_estimate_env, run_estimate
 from task.forced_first import forced_first_for
+from task.ranking.assessments import make_ranking_env, run_block_rankings
 from task.screens.feedback import run_feedback
 from task.screens.iti import run_gaussian_iti
 from task.trials.phase1 import run_phase1_trial
@@ -107,6 +109,24 @@ def run_block_estimate(env: BlockEnv, block_index: int, phase: str, checkpoint: 
                                        counterbalance_group=env.counterbalance_group)
     result = run_estimate(estimate_env, block_index, phase, checkpoint, trial_after,
                            presentation_pos=presentation_pos)
+    if result.aborted:
+        env.win.close()
+        core.quit()
+
+
+def run_block_ranking(env: BlockEnv, block_index: int, presentation_pos: int) -> None:
+    """End-of-block ranking (task/ranking): intro → shared baseline → probe 1 → reset → probe 2.
+
+    Domain, probe order and probe conditions come from the original block ID.
+    Results go to data/sub-{id}/rankings.csv, ranking_events.csv and rankings/*.json;
+    LabJack / Neon events are sent through env.handle / env.neon_client.
+    Esc ends the session, the same as Esc during the estimate.
+    """
+    ranking_env = make_ranking_env(env.win, env.global_clock, env.stim, env.subject_id,
+                                   get_subject_dir(env.subject_id), env.session_id,
+                                   lj_handle=env.handle, neon=env.neon_client,
+                                   counterbalance_group=env.counterbalance_group)
+    result = run_block_rankings(ranking_env, block_index, presentation_pos)
     if result.aborted:
         env.win.close()
         core.quit()

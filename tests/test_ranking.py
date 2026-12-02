@@ -693,7 +693,7 @@ class TestBaselineScreen(ScreenBase):
 
     def run_baseline(self, *baseline_keys, extra=(_script('escape'),)):
         env = self.env(_script(*baseline_keys), *extra)
-        out = run_block_rankings(env, 0, 0, CONDITIONS)
+        out = run_block_rankings(env, 0, 0, CONDITIONS, show_intro=False)
         self.assertEqual(out.revised, [])
         self.assertTrue(out.aborted)
         return out.baseline
@@ -747,7 +747,7 @@ class TestBaselineScreen(ScreenBase):
     def test_timeout_saves_partial_and_skips_revisions(self):
         env = self.env(_script('space'), CONTINUE, _script('return'))
         with mock.patch.object(R, 'RANKING_MAX_TIME', 0.3):
-            out = run_block_rankings(env, 0, 0, CONDITIONS)
+            out = run_block_rankings(env, 0, 0, CONDITIONS, show_intro=False)
         self.assertEqual((out.baseline.status, out.revised, out.aborted), ('timeout', [], False))
         self.assertEqual(len(out.baseline.final), 1)           # not filled in from the display order
         rows = self.rows('rankings.csv')
@@ -764,7 +764,7 @@ class TestSharedBaselineScreen(ScreenBase):
         # block 0: competence first. Probe 1 moves the 2nd team up; probe 2 submits unchanged.
         env = self.env(BASELINE_KEYS, _script('space', t0=0.2), self.MOVE_SECOND_TO_TOP,
                        _script('space', t0=0.3), CONTINUE, _script('return'))
-        out = run_block_rankings(env, 0, 0, CONDITIONS)
+        out = run_block_rankings(env, 0, 0, CONDITIONS, show_intro=False)
         self.assertFalse(out.aborted)
         rev1, rev2 = out.revised
 
@@ -820,7 +820,7 @@ class TestSharedBaselineScreen(ScreenBase):
     def test_synergy_first_block_and_presentation_position(self):
         env = self.env(BASELINE_KEYS, CONTINUE, _script('return'), CONTINUE, CONTINUE, _script('return'),
                        group='B')
-        out = run_block_rankings(env, 2, 5, CONDITIONS)       # group B presents block 2 last
+        out = run_block_rankings(env, 2, 5, CONDITIONS, show_intro=False)       # group B presents block 2 last
         self.assertEqual([r.spec.change.kind for r in out.revised], ['synergy', 'competence'])
         rows = self.rows('rankings.csv')
         self.assertEqual([r['ranking_id'] for r in rows],
@@ -834,14 +834,14 @@ class TestSharedBaselineScreen(ScreenBase):
     def test_confirm_while_holding_refused(self):
         revised = _script('space', 'return', 'space', 'return')   # hold → confirm refused → drop → submit
         env = self.env(BASELINE_KEYS, CONTINUE, revised, CONTINUE, CONTINUE, _script('return'))
-        out = run_block_rankings(env, 0, 0, CONDITIONS)
+        out = run_block_rankings(env, 0, 0, CONDITIONS, show_intro=False)
         r1 = self.rows('rankings.csv')[1]
         self.assertEqual(out.revised[0].status, 'complete')
         self.assertEqual((r1['changed'], r1['n_changed_positions'], r1['n_invalid']), ('False', '0', '1'))
 
     def test_abort_on_reset_screen(self):
         env = self.env(BASELINE_KEYS, CONTINUE, _script('return'), _script('escape'))
-        out = run_block_rankings(env, 0, 0, CONDITIONS)
+        out = run_block_rankings(env, 0, 0, CONDITIONS, show_intro=False)
         self.assertTrue(out.aborted)
         self.assertEqual(len(out.revised), 1)
         self.assertEqual([r['ranking_id'] for r in self.rows('rankings.csv')],
@@ -852,7 +852,7 @@ class TestSharedBaselineScreen(ScreenBase):
         one_block = [BASELINE_KEYS, CONTINUE, _script('return'), CONTINUE, CONTINUE, _script('return')]
         env = self.env(*(one_block * 2), group='B')
         for position, block_index in enumerate(block_order('B')[:2]):
-            run_block_rankings(env, block_index, position, CONDITIONS)
+            run_block_rankings(env, block_index, position, CONDITIONS, show_intro=False)
 
         rows = self.rows('rankings.csv')
         self.assertEqual(len(rows), 6)
@@ -875,7 +875,7 @@ class TestOverallBalancedScreen(ScreenBase):
                      CONTINUE, CONTINUE, _script('return')]
         env = self.env(*(one_block * 6), group='B')
         for position, block_index in enumerate(block_order('B')):
-            out = run_block_rankings(env, block_index, position)
+            out = run_block_rankings(env, block_index, position, show_intro=False)
             self.assertFalse(out.aborted)
             self.assertNotEqual(out.revised[0].final, out.baseline.final)
             self.assertEqual(out.revised[1].initial, out.baseline.final)
@@ -922,6 +922,217 @@ class TestOverallBalancedScreen(ScreenBase):
                 self.assertEqual(row['reset_rt'] == '', pos == 1)              # reset screen only before probe 2
             self.assertEqual((block_rows[1]['kendall_from_initial'], block_rows[2]['kendall_from_initial']),
                              ('1', '0'))
+
+
+# ── LabJack / Neon events ─────────────────────────────────────────────────────
+# The whole-session sequence (both groups, every block) is in tests/test_experiment_flow.py.
+
+class _FlipWin:
+    """Just enough of a window for callOnFlip: callbacks run (in order) on the next flip()."""
+
+    def __init__(self):
+        self._callbacks = []
+
+    def callOnFlip(self, function, *args, **kwargs):
+        self._callbacks.append((function, args, kwargs))
+
+    def flip(self):
+        callbacks, self._callbacks = self._callbacks, []
+        for function, args, kwargs in callbacks:
+            function(*args, **kwargs)
+
+
+class _RecordingNeon:
+    def __init__(self):
+        self.events = []
+
+    def call_on_flip(self, win, names, **meta):
+        win.callOnFlip(self.enqueue_events, names, metadata=meta)
+
+    def enqueue_events(self, names, metadata=None):
+        for name in [names] if isinstance(names, str) else names:
+            self.events.append((name, (metadata or {}).get('trial_index')))
+
+    def names(self):
+        return [name for name, _ in self.events]
+
+
+class TestRankingEventCodes(unittest.TestCase):
+    def test_codes_follow_the_phase(self):
+        from hardware import events as hw_events
+        self.assertEqual(hw_events._RANKING_START_TRIG, {1: 11, 2: 12})
+        self.assertEqual({kind: codes for kind, codes in hw_events._RANKING_ONSET_TRIG.items()},
+                         {'baseline': {1: 13, 2: 14}, 'change': {1: 15, 2: 16}, 'reset': {1: 17, 2: 18},
+                          'revised': {1: 21, 2: 22}})
+        self.assertEqual(hw_events._RANKING_CONFIRM_TRIG, {1: 23, 2: 24})
+        self.assertEqual(hw_events._RANKING_END_TRIG, {1: 31, 2: 32})
+
+    def test_every_ttl_code_is_unique(self):
+        from hardware import labjack
+        seen = {}
+        for name in dir(labjack):
+            if name.startswith('TRIG_') and name != 'TRIG_RESET':
+                seen.setdefault(getattr(labjack, name), []).append(name)
+        # animal-encoded choice codes are base + 0..23
+        for base in ('TRIG_P1_CHOICE1', 'TRIG_P1_CHOICE2', 'TRIG_P2_CHOICE1', 'TRIG_P2_CHOICE2'):
+            for animal, index in labjack.ANIMAL_IDX.items():
+                if index:
+                    seen.setdefault(getattr(labjack, base) + index, []).append(f"{base}+{animal}")
+        self.assertEqual({code: names for code, names in seen.items() if len(names) > 1}, {})
+        for code in seen:
+            self.assertTrue(1 <= code <= 255, code)          # 8 EIO data lines
+
+    def test_labels(self):
+        from hardware import events as hw_events
+        ttl, neon, win = [], _RecordingNeon(), _FlipWin()
+        with mock.patch.object(hw_events, 'send_trigger', lambda handle, code, *a, **k: ttl.append(code)):
+            hw_events.callonflip_ranking_start(win, neon, None, 2, 3)
+            self.assertEqual((ttl, neon.names()), ([], []))  # nothing before the flip
+            win.flip()
+            hw_events.callonflip_ranking_onset(win, neon, None, 2, 3, 'change', 'PROBE1_SYNERGY_CHANGE', 1)
+            win.flip()
+            hw_events.on_ranking_confirm(neon, None, 2, 3, 'PROBE1_SYNERGY', 1)
+            hw_events.on_ranking_no_response(neon, 2, 3, 'PROBE2_COMPETENCE', 'timeout', 2)
+            hw_events.on_ranking_end(neon, None, 2, 3, 'aborted')
+        self.assertEqual(ttl, [12, 16, 24, 32])               # no TTL for a timeout
+        self.assertEqual(neon.events, [
+            ('P2_BLOCK_03_RANKING_START', None),
+            ('P2_BLOCK_03_RANKING_PROBE1_SYNERGY_CHANGE_ONSET', 1),
+            ('P2_BLOCK_03_RANKING_PROBE1_SYNERGY_CONFIRM', 1),
+            ('P2_BLOCK_03_RANKING_PROBE2_COMPETENCE_TIMEOUT', 2),
+            ('P2_BLOCK_03_RANKING_END_ABORTED', None),
+        ])
+
+    def test_block_ranking_passes_hardware_group_and_position(self):
+        import task.block as block_mod
+        seen = {}
+
+        def fake_make_env(*args, **kwargs):
+            seen['env'] = (args[3], args[5], kwargs)
+            return 'ranking_env'
+
+        def fake_run(ranking_env, block_index, presentation_pos, conditions=None, show_intro=True):
+            seen['run'] = (ranking_env, block_index, presentation_pos, conditions, show_intro)
+            return SimpleNamespace(aborted=False)
+
+        env = SimpleNamespace(win=None, global_clock=None, stim=STIM, subject_id='x', session_id='S',
+                              handle='LJ', neon_client='NEON', counterbalance_group='B')
+        with mock.patch.object(block_mod, 'make_ranking_env', fake_make_env), \
+             mock.patch.object(block_mod, 'run_block_rankings', fake_run):
+            block_mod.run_block_ranking(env, 5, 2)
+        self.assertEqual(seen['env'], ('x', 'S', {'lj_handle': 'LJ', 'neon': 'NEON', 'counterbalance_group': 'B'}))
+        self.assertEqual(seen['run'], ('ranking_env', 5, 2, None, True))   # Overall-balanced, intro shown
+
+    def test_esc_in_the_ranking_ends_the_session(self):
+        import task.block as block_mod
+        env = SimpleNamespace(win=mock.Mock(), global_clock=None, stim=STIM, subject_id='x', session_id=None,
+                              handle=None, neon_client=None, counterbalance_group=None)
+        with mock.patch.object(block_mod, 'make_ranking_env', lambda *a, **k: None), \
+             mock.patch.object(block_mod, 'run_block_rankings', lambda *a, **k: SimpleNamespace(aborted=True)), \
+             mock.patch.object(block_mod.core, 'quit') as quit_mock:
+            block_mod.run_block_ranking(env, 0, 0)
+        env.win.close.assert_called_once()
+        quit_mock.assert_called_once()
+
+
+class TestRankingEventsScreen(ScreenBase):
+    """Events during real ranking screens: flip alignment, timeout, Esc."""
+
+    def setUp(self):
+        super().setUp()
+        from hardware import events as hw_events
+        self.n_flips, self.in_flip = 0, False
+        real_flip = self.win.flip
+
+        def counting_flip(*args, **kwargs):
+            self.n_flips += 1
+            self.in_flip = True
+            try:
+                return real_flip(*args, **kwargs)
+            finally:
+                self.in_flip = False
+
+        self.win.flip = counting_flip
+        self.addCleanup(delattr, self.win, 'flip')
+        self.ttl = []
+        patcher = mock.patch.object(hw_events, 'send_trigger',
+                                    lambda handle, code, *a, **k: self.ttl.append((code, self.n_flips, self.in_flip)))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.neon = _RecordingNeon()
+
+    def run_rankings(self, block_index, *scripts, show_intro=False):
+        import task.ranking.assessments as assessments
+
+        def one_frame_intro(win, text, advance_key='space'):
+            win.flip()
+
+        env = self.env(*scripts)
+        env.lj_handle, env.neon = 'LJ', self.neon
+        with mock.patch.object(assessments, 'show_instructions', one_frame_intro):
+            return run_block_rankings(env, block_index, 0, CONDITIONS, show_intro=show_intro)
+
+    def codes(self):
+        return [code for code, _, _ in self.ttl]
+
+    def test_flip_alignment_with_intro(self):
+        with mock.patch.object(R, 'CONFIRM_FEEDBACK_S', 0.2):     # the confirm must not wait for this
+            out = self.run_rankings(0, BASELINE_KEYS, CONTINUE, _script('return'), CONTINUE, CONTINUE,
+                                    _script('return'), show_intro=True)
+        self.assertFalse(out.aborted)
+        self.assertEqual(self.codes(), [11, 13, 23, 15, 21, 23, 17, 15, 21, 23, 31])
+        start, baseline_onset, confirm = self.ttl[:3]
+        self.assertEqual((start[1], start[2]), (1, True))          # the intro's flip
+        self.assertTrue(baseline_onset[2])
+        self.assertGreater(baseline_onset[1], start[1])
+        self.assertFalse(confirm[2])
+        # the confirm goes out at the key press, before the CONFIRM_FEEDBACK_S frames that follow it
+        next_onset = self.ttl[3]
+        self.assertGreater(next_onset[1] - confirm[1], 5)
+        for code, _, in_flip in self.ttl:
+            self.assertEqual(in_flip, code not in (23, 31), code)
+
+        # the intro does not change what is saved
+        rows = self.rows('rankings.csv')
+        self.assertEqual([r['ranking_id'] for r in rows], ['b0_baseline', 'b0_probe1_competence',
+                                                           'b0_probe2_synergy'])
+
+    def test_without_intro_start_goes_out_with_the_baseline_onset(self):
+        self.run_rankings(3, BASELINE_KEYS, CONTINUE, _script('return'), CONTINUE, CONTINUE, _script('return'))
+        self.assertEqual(self.codes(), [12, 14, 24, 16, 22, 24, 18, 16, 22, 24, 32])   # block 3 is phase_2
+        self.assertEqual(self.ttl[0][1], self.ttl[1][1])
+        self.assertEqual(self.neon.names()[:2], ['P2_BLOCK_03_RANKING_START', 'P2_BLOCK_03_RANKING_BASELINE_ONSET'])
+        self.assertEqual(self.neon.names()[-1], 'P2_BLOCK_03_RANKING_END_COMPLETE')
+
+    def test_baseline_timeout_is_neon_only_and_ends_the_ranking(self):
+        with mock.patch.object(R, 'RANKING_MAX_TIME', 0.3):
+            out = self.run_rankings(0, _script('space'))
+        self.assertEqual((out.baseline.status, out.revised), ('timeout', []))
+        self.assertEqual(self.codes(), [11, 13, 31])               # no confirm
+        self.assertEqual(self.neon.names(), ['P1_BLOCK_00_RANKING_START', 'P1_BLOCK_00_RANKING_BASELINE_ONSET',
+                                             'P1_BLOCK_00_RANKING_BASELINE_TIMEOUT',
+                                             'P1_BLOCK_00_RANKING_END_TIMEOUT'])
+
+    def test_esc_on_a_revised_ranking(self):
+        out = self.run_rankings(0, BASELINE_KEYS, CONTINUE, _script('escape'))
+        self.assertTrue(out.aborted)
+        self.assertEqual(self.codes(), [11, 13, 23, 15, 21, 31])
+        self.assertEqual(self.neon.names()[-2:], ['P1_BLOCK_00_RANKING_PROBE1_COMPETENCE_ABORTED',
+                                                  'P1_BLOCK_00_RANKING_END_ABORTED'])
+        self.assertEqual(self.rows('rankings.csv')[-1]['status'], 'aborted')
+
+    def test_esc_on_the_change_and_reset_screens(self):
+        out = self.run_rankings(0, BASELINE_KEYS, _script('escape'))
+        self.assertTrue(out.aborted)
+        self.assertEqual(self.neon.names()[-2:], ['P1_BLOCK_00_RANKING_PROBE1_COMPETENCE_CHANGE_ABORTED',
+                                                  'P1_BLOCK_00_RANKING_END_ABORTED'])
+        self.neon.events.clear()
+        self.ttl.clear()
+        out = self.run_rankings(0, BASELINE_KEYS, CONTINUE, _script('return'), _script('escape'))
+        self.assertTrue(out.aborted)
+        self.assertEqual(self.codes()[-2:], [17, 31])
+        self.assertEqual(self.neon.names()[-2:], ['P1_BLOCK_00_RANKING_RESET_ABORTED',
+                                                  'P1_BLOCK_00_RANKING_END_ABORTED'])
 
 
 if __name__ == '__main__':

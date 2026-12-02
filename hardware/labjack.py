@@ -84,6 +84,27 @@ TRIG_P1_ESTIMATE_END      = 181  # 마지막 질문 종료 또는 Esc
 TRIG_P2_ESTIMATE_END      = 182
 
 # =========================================
+# End-of-block ranking (task/ranking) — phase를 인코딩
+#   phase = 원래 블록의 phase (제시 위치와 무관), 홀수 = P1 / 짝수 = P2
+#   11-32 는 choice (41-136) 및 다른 모든 코드보다 아래라 겹치지 않음
+# =========================================
+
+TRIG_P1_RANKING_START          = 11  # 안내 화면 등장 (flip)
+TRIG_P2_RANKING_START          = 12
+TRIG_P1_RANKING_BASELINE_ONSET = 13  # 기준 순위 화면 등장 (flip)
+TRIG_P2_RANKING_BASELINE_ONSET = 14
+TRIG_P1_RANKING_CHANGE_ONSET   = 15  # 가상 변화 안내 화면 등장 (flip)
+TRIG_P2_RANKING_CHANGE_ONSET   = 16
+TRIG_P1_RANKING_RESET_ONSET    = 17  # "원래 상황으로" 화면 등장 (flip, probe 2 앞)
+TRIG_P2_RANKING_RESET_ONSET    = 18
+TRIG_P1_RANKING_REVISED_ONSET  = 21  # 수정 순위 화면 등장 (flip)
+TRIG_P2_RANKING_REVISED_ONSET  = 22
+TRIG_P1_RANKING_CONFIRM        = 23  # Enter 로 순위 제출 (키 입력 즉시, 기준·수정 공통)
+TRIG_P2_RANKING_CONFIRM        = 24
+TRIG_P1_RANKING_END            = 31  # 순위 평가 종료 (완료, 시간 초과 또는 Esc)
+TRIG_P2_RANKING_END            = 32
+
+# =========================================
 # Feedback — phase를 인코딩
 # =========================================
 

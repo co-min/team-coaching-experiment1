@@ -27,6 +27,13 @@ from hardware.labjack import (
     TRIG_P1_ESTIMATE_QUESTION, TRIG_P2_ESTIMATE_QUESTION,
     TRIG_P1_ESTIMATE_RESPONSE, TRIG_P2_ESTIMATE_RESPONSE,
     TRIG_P1_ESTIMATE_END,      TRIG_P2_ESTIMATE_END,
+    TRIG_P1_RANKING_START,          TRIG_P2_RANKING_START,
+    TRIG_P1_RANKING_BASELINE_ONSET, TRIG_P2_RANKING_BASELINE_ONSET,
+    TRIG_P1_RANKING_CHANGE_ONSET,   TRIG_P2_RANKING_CHANGE_ONSET,
+    TRIG_P1_RANKING_RESET_ONSET,    TRIG_P2_RANKING_RESET_ONSET,
+    TRIG_P1_RANKING_REVISED_ONSET,  TRIG_P2_RANKING_REVISED_ONSET,
+    TRIG_P1_RANKING_CONFIRM,        TRIG_P2_RANKING_CONFIRM,
+    TRIG_P1_RANKING_END,            TRIG_P2_RANKING_END,
 )
 from hardware.neon import section_start_events, section_end_events
 
@@ -246,4 +253,99 @@ def on_estimate_end(neon, lj_handle, phase: int, block_id: int, checkpoint: str,
     neon.enqueue_events(
         f"{estimate_label(phase, block_id, checkpoint)}_END_{outcome.upper()}",
         metadata={"task_type": "estimate", "phase": phase, "trial_index": None},
+    )
+
+
+# ── End-of-block ranking (task/ranking) ───────────────────────────────────────
+#
+# phase is the ORIGINAL block's phase as an int (1 or 2), as for the estimate.
+# Every Neon label starts with
+#     P{phase}_BLOCK_{block_id:02d}_RANKING
+# and names the screen: BASELINE, RESET, PROBE{n}_{KIND}_CHANGE (the change
+# screen) or PROBE{n}_{KIND} (the revised ranking), e.g.
+#     P1_BLOCK_00_RANKING_PROBE1_COMPETENCE_CHANGE_ONSET, ..._PROBE1_COMPETENCE_CONFIRM.
+# trial_index in the Neon event log is the probe position (None for the baseline,
+# start and end; the reset screen counts as probe 2); task_type is "ranking".
+# Key presses inside a ranking are not sent: they are in ranking_events.csv.
+#
+#   event                    LabJack (P1/P2)  when
+#   start                    11 / 12          flip that shows the intro screen
+#   baseline ranking onset   13 / 14          flip that first shows the baseline ranking
+#   change screen onset      15 / 16          flip that first shows a hypothetical change
+#   reset screen onset       17 / 18          flip that first shows "back to the original" (before probe 2)
+#   revised ranking onset    21 / 22          flip that first shows a revised ranking
+#   ranking confirmed        23 / 24          Enter press that submits a ranking (baseline or revised)
+#   timeout / Esc            — (Neon only)    ranking or screen ended without a submission
+#   end                      31 / 32          after probe 2, or right after a timeout / Esc that ends it
+
+_RANKING_START_TRIG   = {1: TRIG_P1_RANKING_START,   2: TRIG_P2_RANKING_START}
+_RANKING_ONSET_TRIG   = {
+    'baseline': {1: TRIG_P1_RANKING_BASELINE_ONSET, 2: TRIG_P2_RANKING_BASELINE_ONSET},
+    'change':   {1: TRIG_P1_RANKING_CHANGE_ONSET,   2: TRIG_P2_RANKING_CHANGE_ONSET},
+    'reset':    {1: TRIG_P1_RANKING_RESET_ONSET,    2: TRIG_P2_RANKING_RESET_ONSET},
+    'revised':  {1: TRIG_P1_RANKING_REVISED_ONSET,  2: TRIG_P2_RANKING_REVISED_ONSET},
+}
+_RANKING_CONFIRM_TRIG = {1: TRIG_P1_RANKING_CONFIRM, 2: TRIG_P2_RANKING_CONFIRM}
+_RANKING_END_TRIG     = {1: TRIG_P1_RANKING_END,     2: TRIG_P2_RANKING_END}
+
+
+def ranking_label(phase: int, block_id: int, screen: Optional[str] = None) -> str:
+    """Common start of a ranking's Neon labels, e.g. 'P2_BLOCK_03_RANKING' or
+    'P2_BLOCK_03_RANKING_PROBE1_SYNERGY' with screen='PROBE1_SYNERGY'."""
+    label = f"P{phase}_BLOCK_{block_id:02d}_RANKING"
+    if screen:
+        label += f"_{screen}"
+    return label
+
+
+def callonflip_ranking_start(win, neon, lj_handle, phase: int, block_id: int) -> None:
+    """Register ranking-start events for the next win.flip() (the intro screen)."""
+    win.callOnFlip(send_trigger, lj_handle, _RANKING_START_TRIG[phase])
+    neon.call_on_flip(
+        win,
+        f"{ranking_label(phase, block_id)}_START",
+        task_type="ranking", phase=phase, trial_index=None,
+    )
+
+
+def callonflip_ranking_onset(win, neon, lj_handle, phase: int, block_id: int, kind: str, screen: str,
+                              probe_pos: Optional[int] = None) -> None:
+    """Register screen-onset events for the next win.flip() (the screen's first frame).
+
+    kind   : 'baseline' | 'change' | 'reset' | 'revised' (picks the TTL code)
+    screen : label part, e.g. 'BASELINE', 'RESET', 'PROBE1_COMPETENCE_CHANGE', 'PROBE1_COMPETENCE'
+    """
+    win.callOnFlip(send_trigger, lj_handle, _RANKING_ONSET_TRIG[kind][phase])
+    neon.call_on_flip(
+        win,
+        f"{ranking_label(phase, block_id, screen)}_ONSET",
+        task_type="ranking", phase=phase, trial_index=probe_pos,
+    )
+
+
+def on_ranking_confirm(neon, lj_handle, phase: int, block_id: int, screen: str,
+                        probe_pos: Optional[int] = None) -> None:
+    """Fire immediately when Enter submits a ranking."""
+    send_trigger(lj_handle, _RANKING_CONFIRM_TRIG[phase])
+    neon.enqueue_events(
+        f"{ranking_label(phase, block_id, screen)}_CONFIRM",
+        metadata={"task_type": "ranking", "phase": phase, "trial_index": probe_pos},
+    )
+
+
+def on_ranking_no_response(neon, phase: int, block_id: int, screen: str, status: str,
+                            probe_pos: Optional[int] = None) -> None:
+    """Neon only: a screen ended without a submission. status is 'timeout' or 'aborted'."""
+    neon.enqueue_events(
+        f"{ranking_label(phase, block_id, screen)}_{status.upper()}",
+        metadata={"task_type": "ranking", "phase": phase, "trial_index": probe_pos},
+    )
+
+
+def on_ranking_end(neon, lj_handle, phase: int, block_id: int, outcome: str) -> None:
+    """Fire immediately when the block's rankings are over. outcome is 'complete', 'timeout' or 'aborted'."""
+    send_trigger(lj_handle, _RANKING_END_TRIG[phase])
+    neon.enqueue_events(
+        f"{ranking_label(phase, block_id)}_END_{outcome.upper()}",
+        metadata={"task_type": "ranking", "phase": phase, "trial_index": None},
     )

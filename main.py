@@ -2,7 +2,8 @@
 Team-managing task — entry point.
 
     session setup → blocks in the subject's counterbalance order → ending
-    each block: trials 1–7 → middle estimate → trials 8–15 → end estimate
+    each block: phase instruction → trials 1–7 → middle estimate → trials 8–15 → end estimate
+                → performance ranking → probe 1 → reset to the baseline → probe 2
 
 Block order: group A (odd subject ID) / B (even) from config.settings.BLOCK_ORDERS.
     presentation_pos (0–5) → block number on screen, BREAK_BEFORE_BLOCKS
@@ -22,7 +23,7 @@ from hardware.labjack import close_labjack
 from hardware.neon import save_neon_event_log
 from recording.stimuli_loader import load_stimuli
 from recording.writers import get_subject_dir, save_session_metadata
-from task.block import BlockEnv, run_block_trials
+from task.block import BlockEnv, run_block_ranking, run_block_trials
 from task.forced_first import attach_forced_first
 from task.schedule import block_order, block_order_problems, generate_block_schedules, presentation_order_problems
 from task.screens.ending import run_ending
@@ -59,14 +60,12 @@ def run_blocks(env: BlockEnv, block_schedules, cumulative: dict) -> None:
     order = block_order(env.counterbalance_group)
     for presentation_pos, block_id in enumerate(order):
         run_block(env, block_id, presentation_pos, len(order), block_schedules[block_id], cumulative)
-        # Performance + counterfactual ranking go here, after the end estimate
-        # (task.ranking.assessments.run_block_rankings(..., block_id, presentation_pos)).
-        # Not wired in yet: probe conditions are final (Overall-balanced, config/ranking.py), integration pending.
 
 
 def run_block(env: BlockEnv, block_id: int, presentation_pos: int, n_blocks: int,
               schedule, cumulative: dict) -> None:
-    """One block: break / phase instruction → trials 1–7 → middle estimate → trials 8–15 → end estimate.
+    """One block: break / phase instruction → trials 1–7 → middle estimate → trials 8–15 → end estimate
+    → performance ranking → probe 1 → reset to the baseline → probe 2.
 
     schedule must be block_schedules[block_id]. Also used by tools/test_single_block.py.
     """
@@ -92,6 +91,9 @@ def run_block(env: BlockEnv, block_id: int, presentation_pos: int, n_blocks: int
 
     # Trials 1–7 → middle estimate → trials 8–15 → end estimate (all inside run_block_trials)
     run_block_trials(env, block_id, phase, schedule, cumulative, presentation_pos=presentation_pos)
+
+    # Performance ranking → probe 1 → reset → probe 2 (Overall-balanced conditions, config/ranking.py)
+    run_block_ranking(env, block_id, presentation_pos)
 
 
 def main() -> None:

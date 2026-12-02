@@ -1,9 +1,9 @@
 """
 ranking.py
 ----------
-Constants for the ranking assessments (performance baseline, counterfactual
-revision). Kept apart from settings.py until the ranking flow is integrated
-into the block loop.
+Constants for the end-of-block ranking assessments (performance baseline,
+counterfactual revision), run by main.run_block after the end estimate
+(task.block.run_block_ranking).
 """
 
 # ─── Performance ranking domain schedule ─────────────────────────────────────

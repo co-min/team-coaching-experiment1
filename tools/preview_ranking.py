@@ -1,8 +1,8 @@
 """
 Standalone preview of the end-of-block rankings (no learning trials, no hardware).
 
-For each requested block (shared-baseline design):
-    baseline performance ranking (once)
+For each requested block (shared-baseline design), the same function main.py runs:
+    ranking intro → baseline performance ranking (once)
     → hypothetical change 1 → revised ranking 1 (starts from the baseline)
     → "change no longer applies" screen
     → hypothetical change 2 → revised ranking 2 (starts from the baseline again)
@@ -14,8 +14,8 @@ Blocks run in the subject's counterbalance order (config/settings.py BLOCK_ORDER
 group A = odd subject ID, group B = even), restricted to --blocks.
 presentation_pos is the block's position in that full order.
 
-The latent-attribute estimate (High / Medium / Low, after trials 7 / 15) is a
-separate module still to be written and is not run here.
+The attribute estimate (task/estimate, after trials 7 / 15) is not run here:
+python -m tools.preview_estimate.
 
 Usage (from the project root)
 -----------------------------
@@ -167,12 +167,10 @@ def main() -> None:
     _check_schedule(block_indices, group)
 
     # Imported after MODE_ENG is set (text is looked up at call time, but keep it explicit).
-    from config.ranking_strings import rt
     from task.ranking.assessments import RankingEnv, run_block_rankings
     from task.ranking.inputs import KeySource
     from task.ranking.items import load_attributes
     from task.ranking.schedule import ranking_domain
-    from task.ranking.view import key_names
     from task.schedule import block_order
     from task.screens.instructions import show_instructions
 
@@ -185,9 +183,6 @@ def main() -> None:
                      attrs=load_attributes(stim.synergy), subject_id=args.subject_id,
                      subject_dir=subject_dir, session_id=session_id, counterbalance_group=group)
     print(f"Key backend: {env.source.backend}")
-    start_key = 'space'
-    names = key_names()
-
     try:
         for position, block_index in enumerate(block_order(group)):
             if block_index not in block_indices:
@@ -196,8 +191,7 @@ def main() -> None:
             show_instructions(win, f"[Preview] group {group}, position {position + 1} — block {block_index} — "
                                    f"{phase} — {ranking_domain(block_index)}\n"
                                    f"{', '.join(stim.animal_groups[block_index])}\n\n"
-                                   f"(learning trials skipped)\n\n[Space]", advance_key=start_key)
-            show_instructions(win, rt("rank_intro_performance", key=names['select']), advance_key=start_key)
+                                   f"(learning trials skipped)\n\n[Space]", advance_key='space')
             if run_block_rankings(env, block_index, position).aborted:
                 return
     finally:

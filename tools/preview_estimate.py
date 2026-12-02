@@ -50,20 +50,16 @@ def _trial_after(checkpoint: str) -> int:
 
 
 def _run_ranking(win, stim, subject_id, subject_dir, session_id, block_index) -> bool:
-    """The block's performance + counterfactual ranking. Returns True if aborted with Esc."""
-    from config.ranking_strings import rt
+    """The block's performance + counterfactual ranking (intro included, Overall-balanced conditions).
+    Returns True if aborted with Esc."""
     from task.ranking.assessments import RankingEnv, run_block_rankings
     from task.ranking.inputs import KeySource
     from task.ranking.items import load_attributes
-    from task.ranking.view import key_names
-    from task.screens.instructions import show_instructions
-    from tools.preview_ranking import _placeholder_conditions
 
     env = RankingEnv(win=win, global_clock=core.Clock(), source=KeySource(), stim=stim,
                      attrs=load_attributes(stim.synergy), subject_id=subject_id, subject_dir=subject_dir,
                      session_id=session_id)
-    show_instructions(win, rt("rank_intro_performance", key=key_names()['select']), advance_key='space')
-    return run_block_rankings(env, block_index, block_index, _placeholder_conditions()).aborted
+    return run_block_rankings(env, block_index, block_index).aborted
 
 
 def _print_summary(subject_dir) -> None:

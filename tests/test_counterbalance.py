@@ -4,8 +4,9 @@ Block-order counterbalancing tests.
     python -m unittest tests.test_counterbalance -v
 
 No window is opened. The session tests run the real main.run_blocks and
-task.block.run_block_trials with fake trial and estimate screens, then read
-what was written to a temporary data folder.
+task.block.run_block_trials with fake trial, estimate and ranking screens, then
+read what was written to a temporary data folder. tests/test_experiment_flow.py
+runs the same session with the real estimate and ranking screens.
 
 Two numbers describe a block (see main.py):
     block_id         original block (phase, animals, trials, forced first choices, estimate, ranking)
@@ -108,25 +109,35 @@ class TestForcedFirstFileUnchanged(unittest.TestCase):
 # ── a whole (fake) session ────────────────────────────────────────────────────
 
 class TestSessionInPresentationOrder(unittest.TestCase):
-    """main.run_blocks → run_block_trials → trials.csv / estimate calls / instruction screens."""
+    """main.run_blocks → run_block_trials → trials.csv / estimate and ranking calls / instruction screens."""
 
     def _run_session(self, tmp, group):
         schedules = generate_block_schedules(STIM.animal_groups)
         attach_forced_first(schedules, STIM.animal_groups, STIM.char_code)
-        log = {'screens': [], 'trials': [], 'estimates': []}
+        # steps: everything a block does, in order (instruction / trial / estimate / ranking)
+        log = {'screens': [], 'trials': [], 'estimates': [], 'rankings': [], 'steps': []}
 
         def fake_trial(win, clock, frame_log, factory, stim, domain, char_order, handle,
                        neon_client=None, forced_first=None):
             log['trials'].append((domain, tuple(char_order), forced_first))
+            log['steps'].append(('trial', frame_log['trial_id'] + 1))
             return None                                      # no response → no feedback screen
 
         def fake_run_estimate(env, block_id, phase, checkpoint, trial_after, presentation_pos=None):
             log['estimates'].append((block_id, phase, checkpoint, trial_after, presentation_pos,
                                       env.counterbalance_group, env.lj_handle, env.neon))
+            log['steps'].append(('estimate', checkpoint))
+            return SimpleNamespace(aborted=False)
+
+        def fake_run_rankings(env, block_id, presentation_pos, conditions=None, show_intro=True):
+            log['rankings'].append((block_id, presentation_pos, conditions, show_intro,
+                                    env.counterbalance_group, env.lj_handle, env.neon, env.subject_dir))
+            log['steps'].append(('ranking', block_id))
             return SimpleNamespace(aborted=False)
 
         def fake_show_instructions(win, text, advance_key='space'):
             log['screens'].append((text, advance_key))
+            log['steps'].append(('instruction',))
 
         neon = SimpleNamespace(name='neon')
         env = BlockEnv(win=SimpleNamespace(size=(1000, 700)), global_clock=core.Clock(),
@@ -138,6 +149,9 @@ class TestSessionInPresentationOrder(unittest.TestCase):
              mock.patch.object(block_mod, 'make_estimate_env',
                                lambda *a, **k: SimpleNamespace(**k)), \
              mock.patch.object(block_mod, 'run_estimate', fake_run_estimate), \
+             mock.patch.object(block_mod, 'make_ranking_env',
+                               lambda *a, **k: SimpleNamespace(subject_dir=a[4], **k)), \
+             mock.patch.object(block_mod, 'run_block_rankings', fake_run_rankings), \
              mock.patch.object(block_mod, 'run_gaussian_iti', lambda *a, **k: None), \
              mock.patch.object(block_mod, 'on_block_start', lambda *a, **k: None), \
              mock.patch.object(main_mod, 'show_instructions', fake_show_instructions):
@@ -188,6 +202,28 @@ class TestSessionInPresentationOrder(unittest.TestCase):
                     expected_estimates.append((block_id, phase, 'end', 15, position, group, 'LJ', 'neon'))
                 got = [a[:7] + (a[7].name,) for a in log['estimates']]
                 self.assertEqual(got, expected_estimates)
+
+                # ranking: once per block with the original block ID (→ domain, probe order, Overall-balanced
+                # conditions), its intro shown, position for the log, hardware passed on, real subject folder
+                expected_rankings = []
+                for position, block_id in enumerate(order):
+                    expected_rankings.append((block_id, position, None, True, group, 'LJ', 'neon',
+                                              Path(tmp) / 'sub-cb'))
+                got = [a[:6] + (a[6].name,) + a[7:] for a in log['rankings']]
+                self.assertEqual(got, expected_rankings)
+
+                # block flow: instruction(s) → trials 1–7 → middle estimate → trials 8–15 → end estimate → ranking
+                expected_steps = []
+                for position, block_id in enumerate(order):
+                    if position + 1 in S.BREAK_BEFORE_BLOCKS:
+                        expected_steps.append(('instruction',))
+                    expected_steps.append(('instruction',))
+                    expected_steps += [('trial', n) for n in range(1, 8)]
+                    expected_steps.append(('estimate', 'middle'))
+                    expected_steps += [('trial', n) for n in range(8, S.N_TRIALS_PER_BLOCK + 1)]
+                    expected_steps.append(('estimate', 'end'))
+                    expected_steps.append(('ranking', block_id))
+                self.assertEqual(log['steps'], expected_steps)
 
                 # screens: block number = position + 1, breaks before shown blocks 3 and 5
                 expected_screens = []
