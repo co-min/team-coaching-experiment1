@@ -16,7 +16,7 @@ def _lang() -> str:
 _STRINGS: dict[str, dict[str, str]] = {
     "inst_phase1": {
         "ko": "[{block_num} / {total_blocks}]\n\n"
-              "이번 블록에서는 각 캐릭터의 개인 실력이 보여요.\n"
+              "이번 블록에서는 각 동물의 개인 실력이 보여요.\n"
               "팀워크는 숨겨져 있어요.\n"
               "이번 블록의 총점을 최대한 높이는 것이 목표예요.{forced_note}\n\n"
               "[Space] 키를 눌러 시작",
@@ -28,7 +28,7 @@ _STRINGS: dict[str, dict[str, str]] = {
     },
     "inst_phase2": {
         "ko": "[{block_num} / {total_blocks} 블록]\n\n"
-              "이번 블록에서는 캐릭터 사이의 팀워크가 보여요.\n"
+              "이번 블록에서는 동물 사이의 팀워크가 보여요.\n"
               "개인 실력은 숨겨져 있어요.\n"
               "이번 블록의 총점을 최대한 높이는 것이 목표예요.{forced_note}\n\n"
               "[Space] 키를 눌러 시작",
@@ -40,7 +40,7 @@ _STRINGS: dict[str, dict[str, str]] = {
     },
     # Inserted into inst_phase1/2 as {forced_note} only when FIRST_CHOICE_MODE == 'forced'
     "inst_forced_note": {
-        "ko": "\n첫 번째 캐릭터는 이미 정해져 있어요. 나머지 세 캐릭터 중에서 짝을 골라 주세요.",
+        "ko": "\n첫 번째 동물은 이미 정해져 있어요. 나머지 세 마리 중에서 짝을 골라 주세요.",
         "en": "\nThe first character is already assigned for you. Choose a partner from the remaining three.",
     },
     "inst_break": {
@@ -71,13 +71,13 @@ _STRINGS: dict[str, dict[str, str]] = {
 
     # ── attribute estimate (task/estimate) ───────────────────────────────────
     "estimate_intro_synergy": {
-        "ko": "{checkpoint}\n\n지금까지의 경험을 바탕으로\n각 캐릭터 쌍의 팀워크를 추정해 주세요.\n\n"
+        "ko": "{checkpoint}\n\n지금까지의 경험을 바탕으로\n각 동물 쌍의 팀워크를 추정해 주세요.\n\n"
               "{low} 낮음    {mid} 보통    {high} 높음\n고른 뒤 [{confirm}] 키로 확정해요.\n\n[{confirm}] 키를 눌러 시작",
         "en": "{checkpoint}\n\nBased on your experience,\nestimate the teamwork between each pair of characters.\n\n"
               "{low} Low    {mid} Medium    {high} High\nThen press [{confirm}] to confirm.\n\nPress [{confirm}] to start",
     },
     "estimate_intro_competence": {
-        "ko": "{checkpoint}\n\n지금까지의 경험을 바탕으로\n각 캐릭터의 {domain} 개인 실력을 추정해 주세요.\n\n"
+        "ko": "{checkpoint}\n\n지금까지의 경험을 바탕으로\n각 동물의 {domain} 개인 실력을 추정해 주세요.\n\n"
               "{low} 낮음    {mid} 보통    {high} 높음\n고른 뒤 [{confirm}] 키로 확정해요.\n\n[{confirm}] 키를 눌러 시작",
         "en": "{checkpoint}\n\nBased on your experience,\nestimate each character's individual skill in {domain}.\n\n"
               "{low} Low    {mid} Medium    {high} High\nThen press [{confirm}] to confirm.\n\nPress [{confirm}] to start",
@@ -87,13 +87,13 @@ _STRINGS: dict[str, dict[str, str]] = {
     "estimate_title_synergy":     {"ko": "팀워크 평가", "en": "TEAMWORK ESTIMATE"},
     "estimate_title_competence":  {"ko": "개인 실력 평가", "en": "INDIVIDUAL SKILL ESTIMATE"},
     "estimate_counter_pair":      {"ko": "팀 {n} / {total}", "en": "Pair {n} / {total}"},
-    "estimate_counter_animal":    {"ko": "캐릭터 {n} / {total}", "en": "Character {n} / {total}"},
+    "estimate_counter_animal":    {"ko": "동물 {n} / {total}", "en": "Character {n} / {total}"},
     "estimate_question_synergy": {
-        "ko": "이 두 캐릭터의 팀워크는 어느 정도일까요?",
+        "ko": "이 두 동물의 팀워크는 어느 정도일까요?",
         "en": "How good is the teamwork\nbetween these characters?",
     },
     "estimate_question_competence": {
-        "ko": "이 캐릭터의 {domain} 개인 실력은 어느 정도일까요?",
+        "ko": "이 동물의 {domain} 개인 실력은 어느 정도일까요?",
         "en": "How good is this character's\nindividual skill in {domain}?",
     },
     "estimate_level_low":  {"ko": "낮음", "en": "LOW"},

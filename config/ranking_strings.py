@@ -55,11 +55,11 @@ _STRINGS: dict[str, dict[str, str]] = {
     # ── hypothetical change ──────────────────────────────────────────────────
     "change_title": {"ko": "이렇게 상상해 보세요", "en": "Imagine this"},
     "change_competence": {
-        "ko": "이 캐릭터의 {domain} 개인 실력이 '{old}'에서 '{new}'으로 바뀌어요.",
+        "ko": "이 동물의 {domain} 개인 실력이 '{old}'에서 '{new}'으로 바뀌어요.",
         "en": "This character's individual skill in {domain} changes from {old} to {new}.",
     },
     "change_synergy": {
-        "ko": "두 캐릭터 사이의 팀워크가 '{old}'에서 '{new}'으로 바뀌어요.",
+        "ko": "두 동물 사이의 팀워크가 '{old}'에서 '{new}'으로 바뀌어요.",
         "en": "The teamwork between the two characters changes from {old} to {new}.",
     },
     "change_rest_same": {
