@@ -11,7 +11,7 @@ hidden attribute, asked in the middle and at the end of each block's learning tr
 Participant-facing text lives in config/strings.py ("estimate_*").
 """
 
-from config.settings import N_TRIALS_PER_BLOCK
+from config.settings import COMPETENCE_COLOR, N_TRIALS_PER_BLOCK
 
 # ─── When ────────────────────────────────────────────────────────────────────
 # Learning-trial number (1-based) after which an estimate runs → checkpoint name.
@@ -59,9 +59,17 @@ ESTIMATE_MAX_TIME  = None   # seconds per question; None = no deadline. A timeou
 CONFIRM_FEEDBACK_S = 0.4    # the confirmed response stays on screen this long (no input)
 
 # ─── Colours ─────────────────────────────────────────────────────────────────
-# Deliberately not red / yellow / green: those are the task's low / mid / high
-# colour cues, and the response buttons must not hint at a "correct" level.
-BUTTON_COLOR    = '#3a3a3a'
-BUTTON_LINE     = '#555555'
-SELECTED_COLOR  = '#00d9ff'   # same highlight as the trial arrow keys (task/keyboard.py)
-DIM_TEXT_COLOR  = '#9e9e9e'
+# Each button is always filled with its level's colour, the same red / yellow / green
+# as the trial border cues (settings.COMPETENCE_COLOR), on both estimate screens.
+# The colours name the response level only. The state is shown by a white outline,
+# never by the fill, and confirming looks the same whether the answer is right or wrong:
+#   plain       : no outline
+#   highlighted : thick white outline
+#   confirmed   : thick white outline + a second white ring around it
+BUTTON_LEVEL_COLOR = {'low': COMPETENCE_COLOR[1], 'mid': COMPETENCE_COLOR[2], 'high': COMPETENCE_COLOR[3]}
+BUTTON_TEXT_COLOR  = '#1a1a1a'   # dark labels stay readable on all three fills (incl. yellow)
+OUTLINE_COLOR      = 'white'
+OUTLINE_WIDTH      = 7           # pix, highlighted and confirmed
+CONFIRM_RING_GAP   = 7           # pix between the button edge and the confirm ring
+CONFIRM_RING_WIDTH = 4           # pix
+DIM_TEXT_COLOR     = '#9e9e9e'

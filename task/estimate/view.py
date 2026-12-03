@@ -81,15 +81,21 @@ class EstimateView:
         # ── response buttons LOW / MEDIUM / HIGH (left → right), each with its key below ──
         button_w, button_h = int(W * 0.13), int(H * 0.075)
         button_y = -H * 0.29
+        ring_offset = 2 * E.CONFIRM_RING_GAP + E.OUTLINE_WIDTH
         self.buttons = {}
+        self.confirm_rings = {}
         self.button_labels = {}
         self.button_keys = {}
         for level, x in zip(LEVELS, (-W * 0.17, 0, W * 0.17)):
             self.buttons[level] = visual.Rect(win, width=button_w, height=button_h, pos=(x, button_y), units='pix',
-                                              fillColor=E.BUTTON_COLOR, lineColor=E.BUTTON_LINE, lineWidth=2)
+                                              fillColor=E.BUTTON_LEVEL_COLOR[level], lineColor=E.OUTLINE_COLOR,
+                                              lineWidth=0)
+            self.confirm_rings[level] = visual.Rect(win, width=button_w + ring_offset, height=button_h + ring_offset,
+                                                    pos=(x, button_y), units='pix', fillColor=None,
+                                                    lineColor=E.OUTLINE_COLOR, lineWidth=E.CONFIRM_RING_WIDTH)
             self.button_labels[level] = visual.TextStim(win, text=t(f"estimate_level_{level}"), font=S.FONT,
-                                                        height=text_height, color='white', pos=(x, button_y),
-                                                        units='pix', bold=True)
+                                                        height=text_height, color=E.BUTTON_TEXT_COLOR,
+                                                        pos=(x, button_y), units='pix', bold=True)
             self.button_keys[level] = visual.TextStim(win, text=self._keys[level], font=S.FONT,
                                                       height=int(text_height * 0.9), color=E.DIM_TEXT_COLOR,
                                                       pos=(x, button_y - button_h * 0.5 - text_height), units='pix')
@@ -139,7 +145,7 @@ class EstimateView:
         """Draw the current question.
 
         selected  : highlighted response 'low' / 'mid' / 'high', or None
-        confirmed : True right after the confirm key. The chosen button is filled in.
+        confirmed : True right after the confirm key. The chosen button gets a second white ring.
                     This looks the same whether the answer is right or wrong (no feedback).
         """
         self.title.draw()
@@ -166,26 +172,17 @@ class EstimateView:
             self.confirm_hint.draw()
 
     def _draw_button(self, level: str, selected: Optional[str], confirmed: bool) -> None:
-        """One response button: plain, highlighted (outline), or confirmed (filled)."""
+        """One response button, always filled with its level colour: plain (no outline),
+        highlighted (white outline), or confirmed (white outline + outer white ring)."""
         button = self.buttons[level]
-        label = self.button_labels[level]
+
+        if level == selected:
+            button.lineWidth = E.OUTLINE_WIDTH
+        else:
+            button.lineWidth = 0
 
         if level == selected and confirmed:
-            button.fillColor = E.SELECTED_COLOR
-            button.lineColor = E.SELECTED_COLOR
-            button.lineWidth = 6
-            label.color = S.BACKGROUND_COLOR
-        elif level == selected:
-            button.fillColor = E.BUTTON_COLOR
-            button.lineColor = E.SELECTED_COLOR
-            button.lineWidth = 6
-            label.color = E.SELECTED_COLOR
-        else:
-            button.fillColor = E.BUTTON_COLOR
-            button.lineColor = E.BUTTON_LINE
-            button.lineWidth = 2
-            label.color = 'white'
-
+            self.confirm_rings[level].draw()
         button.draw()
-        label.draw()
+        self.button_labels[level].draw()
         self.button_keys[level].draw()
