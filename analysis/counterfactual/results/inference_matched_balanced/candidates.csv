@@ -1,0 +1,113 @@
+kind,domain,inferred_in_blocks,target,original_value,new_value,original_level,new_level,level_step,kendall_distance,revised_ranking,min_adjacent_gap,new_near_ties,first_last_reversal,R_changed_design_narrow,R_changed_design_midpoint,R_changed_design_wide,R_changed_observed_narrow,R_changed_observed_midpoint,R_changed_observed_wide,breakpoints_primary,in_search_pool
+competence,cooking,3,A,8.5,1.9,High,Low,-2,12,B+D>B+C>C+D>A+D>A+B>A+C,0.04,0,1,1,1,1,1,1,1,,0
+competence,cooking,3,A,8.5,2,High,Low,-2,12,B+D>B+C>C+D>A+D>A+B>A+C,0.04,0,1,1,1,1,1,1,1,,1
+competence,cooking,3,A,8.5,2.1,High,Low,-2,12,B+D>B+C>C+D>A+D>A+B>A+C,0.04,0,1,1,1,1,1,1,1,,0
+competence,cooking,3,A,8.5,2.2,High,Low,-2,12,B+D>B+C>C+D>A+D>A+B>A+C,0.04,0,1,1,1,1,1,1,1,,0
+competence,cooking,3,A,8.5,4.6,High,Medium,-1,11,B+D>B+C>C+D>A+D>A+C>A+B,0.02,12,0,0.13,0.13,0.13,0.031,0.031,0.031,4.3 4.625 4.729 4.75 4.8 4.829 4.867 4.9 5 5.04,0
+competence,cooking,3,A,8.5,5.1,High,Medium,-1,1,A+C>A+D>A+B>B+D>B+C>C+D,0.04,11,0,0.384,0.384,0.384,0.45,0.45,0.45,4.3 4.625 4.729 4.75 4.8 4.829 4.867 4.9 5 5.04,1
+competence,cooking,3,A,8.5,5.4,High,Medium,-1,1,A+C>A+D>A+B>B+D>B+C>C+D,0.04,6,0,0.384,0.384,0.384,0.45,0.45,0.45,4.3 4.625 4.729 4.75 4.8 4.829 4.867 4.9 5 5.04,0
+competence,cooking,3,B,4.8,1.9,Medium,Low,-1,3,A+C>A+D>A+B>C+D>B+D>B+C,0.7,0,0,0.9,0.9,0.9,1,1,1,1.2,0
+competence,cooking,3,B,4.8,2,Medium,Low,-1,3,A+C>A+D>A+B>C+D>B+D>B+C,0.8,0,0,0.9,0.9,0.9,1,1,1,1.2,0
+competence,cooking,3,B,4.8,2.1,Medium,Low,-1,3,A+C>A+D>A+B>C+D>B+D>B+C,0.9,0,0,0.9,0.9,0.9,1,1,1,1.2,0
+competence,cooking,3,B,4.8,2.2,Medium,Low,-1,3,A+C>A+D>A+B>C+D>B+D>B+C,1,0,0,0.9,0.9,0.9,1,1,1,1.2,1
+competence,cooking,3,B,4.8,7.5,Medium,High,1,3,A+B>A+C>B+C>A+D>B+D>C+D,0.78,0,0,0.623,0.623,0.623,1,1,1,6.943 8.5,1
+competence,cooking,3,B,4.8,7.7,Medium,High,1,3,A+B>A+C>B+C>A+D>B+D>C+D,0.64,0,0,0.623,0.623,0.623,1,1,1,6.943 8.5,0
+competence,cooking,3,B,4.8,8.2,Medium,High,1,3,A+B>A+C>B+C>A+D>B+D>C+D,0.24,2,0,0.623,0.623,0.623,1,1,1,6.943 8.5,0
+competence,cooking,3,C,2.2,4.6,Low,Medium,1,3,A+C>A+B>B+C>A+D>C+D>B+D,0.14,2,0,0.143,0.143,0.143,0.125,0.125,0.125,4.343 4.7 5.3 5.8,0
+competence,cooking,3,C,2.2,4.8,Low,Medium,1,4,A+C>B+C>A+B>A+D>C+D>B+D,0.14,1,0,0.24,0.24,0.24,0.75,0.75,0.75,4.343 4.7 5.3 5.8,0
+competence,cooking,3,C,2.2,5.1,Low,Medium,1,4,A+C>B+C>A+B>A+D>C+D>B+D,0.2,1,0,0.24,0.24,0.24,0.75,0.75,0.75,4.343 4.7 5.3 5.8,1
+competence,cooking,3,C,2.2,5.4,Low,Medium,1,5,A+C>B+C>A+B>C+D>A+D>B+D,0.1,2,0,0.2,0.2,0.2,0.125,0.125,0.125,4.343 4.7 5.3 5.8,0
+competence,cooking,3,C,2.2,7.5,Low,High,2,6,A+C>B+C>C+D>A+B>A+D>B+D,0.5,0,0,1,1,1,1,1,1,,0
+competence,cooking,3,C,2.2,7.7,Low,High,2,6,A+C>B+C>C+D>A+B>A+D>B+D,0.5,0,0,1,1,1,1,1,1,,0
+competence,cooking,3,C,2.2,8.2,Low,High,2,6,A+C>B+C>C+D>A+B>A+D>B+D,0.5,0,0,1,1,1,1,1,1,,1
+competence,cooking,3,C,2.2,8.5,Low,High,2,6,A+C>B+C>C+D>A+B>A+D>B+D,0.5,0,0,1,1,1,1,1,1,,0
+competence,cooking,3,D,7.5,1.9,High,Low,-2,2,A+C>A+B>B+C>A+D>B+D>C+D,1.26,0,0,1,1,1,1,1,1,,1
+competence,cooking,3,D,7.5,2,High,Low,-2,2,A+C>A+B>B+C>A+D>B+D>C+D,1.24,0,0,1,1,1,1,1,1,,0
+competence,cooking,3,D,7.5,2.1,High,Low,-2,2,A+C>A+B>B+C>A+D>B+D>C+D,1.22,0,0,1,1,1,1,1,1,,0
+competence,cooking,3,D,7.5,2.2,High,Low,-2,2,A+C>A+B>B+C>A+D>B+D>C+D,1.2,0,0,1,1,1,1,1,1,,0
+competence,cooking,3,D,7.5,4.6,High,Medium,-1,1,A+C>A+B>A+D>B+C>B+D>C+D,0.68,0,0,0.9,0.9,0.9,1,1,1,3.75,0
+competence,cooking,3,D,7.5,4.8,High,Medium,-1,1,A+C>A+B>A+D>B+C>B+D>C+D,0.68,0,0,0.9,0.9,0.9,1,1,1,3.75,1
+competence,cooking,3,D,7.5,5.1,High,Medium,-1,1,A+C>A+B>A+D>B+C>B+D>C+D,0.62,0,0,0.9,0.9,0.9,1,1,1,3.75,0
+competence,cooking,3,D,7.5,5.4,High,Medium,-1,1,A+C>A+B>A+D>B+C>B+D>C+D,0.56,0,0,0.9,0.9,0.9,1,1,1,3.75,0
+synergy,cooking,0,A+B,1,0.8,Medium,Low,-1,1,A+C>A+D>A+B>B+D>B+C>C+D,0.04,0,0,1,0.801,0.4,1,0.801,0.4,0.729 0.737 0.74,1
+synergy,cooking,0,A+B,1,1.4,Medium,High,1,1,A+B>A+C>A+D>B+D>B+C>C+D,0.04,0,0,1,1,1,1,1,1,,1
+synergy,cooking,0,A+C,1.4,0.8,High,Low,-2,5,A+B>A+D>B+D>B+C>C+D>A+C,0.04,0,1,1,1,1,1,1,1,,1
+synergy,cooking,0,A+C,1.4,1,High,Medium,-1,2,A+B>A+D>A+C>B+D>B+C>C+D,0.04,0,0,1,0.922,0.922,1,0.922,0.922,0.907 0.916 0.92 1.196,1
+synergy,cooking,0,A+D,0.8,1,Low,Medium,1,2,A+D>A+C>A+B>B+D>B+C>C+D,0.04,0,0,1,0.879,0.879,1,0.879,0.879,0.936,1
+synergy,cooking,0,A+D,0.8,1.4,Low,High,2,2,A+D>A+C>A+B>B+D>B+C>C+D,0.04,0,0,1,1,1,1,1,1,,1
+synergy,cooking,0,B+C,1.4,0.8,High,Low,-2,1,A+C>A+B>A+D>B+D>C+D>B+C,0.14,0,0,1,1,1,1,1,1,,1
+synergy,cooking,0,B+C,1.4,1,High,Medium,-1,1,A+C>A+B>A+D>B+D>C+D>B+C,0.14,0,0,1,1,1,1,1,1,,1
+synergy,cooking,0,B+D,0.8,1.4,Low,High,2,3,B+D>A+C>A+B>A+D>B+C>C+D,0.1,0,0,1,0.955,0.978,1,0.955,0.978,1.218,1
+synergy,cooking,0,C+D,1,1.4,Medium,High,1,4,A+C>C+D>A+B>A+D>B+D>B+C,0.04,1,0,0.789,0.433,0.216,0.789,0.433,0.216,1.32 1.371 1.544,1
+competence,repairing,1,A,4.6,1.9,Medium,Low,-1,1,B+C>A+B>A+C>B+D>C+D>A+D,0.3,1,0,0.825,0.825,0.825,1,1,1,2.65,1
+competence,repairing,1,A,4.6,2,Medium,Low,-1,1,B+C>A+B>A+C>B+D>C+D>A+D,0.26,1,0,0.825,0.825,0.825,1,1,1,2.65,0
+competence,repairing,1,A,4.6,2.1,Medium,Low,-1,1,B+C>A+B>A+C>B+D>C+D>A+D,0.22,1,0,0.825,0.825,0.825,1,1,1,2.65,0
+competence,repairing,1,A,4.6,2.2,Medium,Low,-1,1,B+C>A+B>A+C>B+D>C+D>A+D,0.18,1,0,0.825,0.825,0.825,1,1,1,2.65,0
+competence,repairing,1,A,4.6,7.5,Medium,High,1,1,B+C>A+C>A+B>B+D>A+D>C+D,0.48,1,0,0.52,0.52,0.52,0.7,0.7,0.7,6.9 8.2,1
+competence,repairing,1,A,4.6,7.7,Medium,High,1,1,B+C>A+C>A+B>B+D>A+D>C+D,0.4,1,0,0.52,0.52,0.52,0.7,0.7,0.7,6.9 8.2,0
+competence,repairing,1,A,4.6,8.5,Medium,High,1,3,A+C>B+C>A+B>A+D>B+D>C+D,0.24,2,0,0.32,0.32,0.32,0.3,0.3,0.3,6.9 8.2,0
+competence,repairing,1,B,8.2,1.9,High,Low,-2,4,A+C>B+C>C+D>A+B>A+D>B+D,0.7,0,0,0.8,0.8,0.8,1,1,1,2.6,1
+competence,repairing,1,B,8.2,2,High,Low,-2,4,A+C>B+C>C+D>A+B>A+D>B+D,0.6,0,0,0.8,0.8,0.8,1,1,1,2.6,0
+competence,repairing,1,B,8.2,2.1,High,Low,-2,4,A+C>B+C>C+D>A+B>A+D>B+D,0.5,0,0,0.8,0.8,0.8,1,1,1,2.6,0
+competence,repairing,1,B,8.2,2.2,High,Low,-2,4,A+C>B+C>C+D>A+B>A+D>B+D,0.4,1,0,0.8,0.8,0.8,1,1,1,2.6,0
+competence,repairing,1,B,8.2,4.8,High,Medium,-1,1,B+C>A+C>A+B>C+D>B+D>A+D,0.16,2,0,0.56,0.56,0.56,1,1,1,4.6,0
+competence,repairing,1,B,8.2,5.1,High,Medium,-1,1,B+C>A+C>A+B>C+D>B+D>A+D,0.4,1,0,0.56,0.56,0.56,1,1,1,4.6,0
+competence,repairing,1,B,8.2,5.4,High,Medium,-1,1,B+C>A+C>A+B>C+D>B+D>A+D,0.64,0,0,0.56,0.56,0.56,1,1,1,4.6,1
+competence,repairing,1,C,5.1,1.9,Medium,Low,-1,2,B+C>A+B>A+C>B+D>A+D>C+D,0.86,0,0,0.857,0.857,0.857,1,1,1,1.286,0
+competence,repairing,1,C,5.1,2,Medium,Low,-1,2,B+C>A+B>A+C>B+D>A+D>C+D,1,0,0,0.857,0.857,0.857,1,1,1,1.286,0
+competence,repairing,1,C,5.1,2.1,Medium,Low,-1,2,B+C>A+B>A+C>B+D>A+D>C+D,1.14,0,0,0.857,0.857,0.857,1,1,1,1.286,1
+competence,repairing,1,C,5.1,2.2,Medium,Low,-1,2,B+C>A+B>A+C>B+D>A+D>C+D,1.06,0,0,0.857,0.857,0.857,1,1,1,1.286,0
+competence,repairing,1,C,5.1,7.5,Medium,High,1,1,B+C>A+C>A+B>C+D>B+D>A+D,1.36,0,0,1,1,1,1,1,1,,0
+competence,repairing,1,C,5.1,7.7,Medium,High,1,1,B+C>A+C>A+B>C+D>B+D>A+D,1.56,0,0,1,1,1,1,1,1,,0
+competence,repairing,1,C,5.1,8.2,Medium,High,1,1,B+C>A+C>A+B>C+D>B+D>A+D,2.06,0,0,1,1,1,1,1,1,,0
+competence,repairing,1,C,5.1,8.5,Medium,High,1,1,B+C>A+C>A+B>C+D>B+D>A+D,2.2,0,0,1,1,1,1,1,1,,1
+competence,repairing,1,D,2.1,7.5,Low,High,2,1,B+C>A+C>A+B>C+D>B+D>A+D,0.04,3,0,0.16,0.16,0.16,0.2,0.2,0.2,7.3 7.7 7.8 8.48 8.775,0
+competence,repairing,1,D,2.1,8.2,Low,High,2,3,B+C>A+C>C+D>B+D>A+B>A+D,0.18,4,0,0.272,0.272,0.272,0.68,0.68,0.68,7.3 7.7 7.8 8.48 8.775,1
+competence,repairing,1,D,2.1,8.5,Low,High,2,4,B+C>C+D>A+C>B+D>A+B>A+D,0.02,3,0,0.118,0.118,0.118,0.02,0.02,0.02,7.3 7.7 7.8 8.48 8.775,0
+synergy,repairing,4,A+B,1,1.4,Medium,High,1,1,B+C>A+B>A+C>B+D>C+D>A+D,0.7,0,0,1,0.637,0.318,1,0.637,0.318,1.455,1
+synergy,repairing,4,A+C,1.4,0.8,High,Low,-2,2,B+C>A+B>B+D>A+C>C+D>A+D,0.48,1,0,0.995,0.536,0.268,0.995,0.536,0.268,0.742 0.849,1
+synergy,repairing,4,A+C,1.4,1,High,Medium,-1,1,B+C>A+B>A+C>B+D>C+D>A+D,1.04,0,0,1,1,1,1,1,1,,1
+synergy,repairing,4,A+D,0.8,1.4,Low,High,2,2,B+C>A+C>A+B>A+D>B+D>C+D,0.78,0,0,1,0.925,0.851,1,0.925,0.851,1.23,1
+synergy,repairing,4,B+C,1.4,0.8,High,Low,-2,2,A+C>A+B>B+C>B+D>C+D>A+D,0.78,0,0,1,1,0.701,1,1,0.701,,1
+synergy,repairing,4,B+C,1.4,1,High,Medium,-1,1,A+C>B+C>A+B>B+D>C+D>A+D,0.28,1,0,0.586,0.195,0.195,0.586,0.195,0.195,0.962 1.021,1
+synergy,repairing,4,B+D,0.8,1.4,Low,High,2,2,B+C>B+D>A+C>A+B>C+D>A+D,0.78,0,0,1,0.704,0.612,1,0.704,0.612,1.243 1.318,1
+synergy,repairing,4,C+D,1,1.4,Medium,High,1,1,B+C>A+C>A+B>C+D>B+D>A+D,0.78,0,0,1,1,0.722,1,1,0.722,,1
+competence,tennis,5,A,1.9,4.6,Low,Medium,1,3,A+C>B+C>C+D>A+D>A+B>B+D,0.48,0,0,0.832,0.832,0.832,1,1,1,3.92,0
+competence,tennis,5,A,1.9,4.8,Low,Medium,1,3,A+C>B+C>C+D>A+D>A+B>B+D,0.48,0,0,0.832,0.832,0.832,1,1,1,3.92,1
+competence,tennis,5,A,1.9,5.1,Low,Medium,1,3,A+C>B+C>C+D>A+D>A+B>B+D,0.48,0,0,0.832,0.832,0.832,1,1,1,3.92,0
+competence,tennis,5,A,1.9,5.4,Low,Medium,1,3,A+C>B+C>C+D>A+D>A+B>B+D,0.48,0,0,0.832,0.832,0.832,1,1,1,3.92,0
+competence,tennis,5,A,1.9,7.5,Low,High,2,3,A+C>B+C>C+D>A+D>A+B>B+D,0.48,0,0,1,1,1,1,1,1,,0
+competence,tennis,5,A,1.9,7.7,Low,High,2,3,A+C>B+C>C+D>A+D>A+B>B+D,0.48,0,0,1,1,1,1,1,1,,0
+competence,tennis,5,A,1.9,8.2,Low,High,2,3,A+C>B+C>C+D>A+D>A+B>B+D,0.48,0,0,1,1,1,1,1,1,,1
+competence,tennis,5,A,1.9,8.5,Low,High,2,3,A+C>B+C>C+D>A+D>A+B>B+D,0.48,0,0,1,1,1,1,1,1,,0
+competence,tennis,5,B,2,4.6,Low,Medium,1,1,B+C>A+C>C+D>B+D>A+B>A+D,0.34,0,0,0.824,0.824,0.824,1,1,1,3.94,0
+competence,tennis,5,B,2,4.8,Low,Medium,1,1,B+C>A+C>C+D>B+D>A+B>A+D,0.34,0,0,0.824,0.824,0.824,1,1,1,3.94,1
+competence,tennis,5,B,2,5.1,Low,Medium,1,1,B+C>A+C>C+D>B+D>A+B>A+D,0.34,0,0,0.824,0.824,0.824,1,1,1,3.94,0
+competence,tennis,5,B,2,5.4,Low,Medium,1,1,B+C>A+C>C+D>B+D>A+B>A+D,0.34,0,0,0.824,0.824,0.824,1,1,1,3.94,0
+competence,tennis,5,B,2,7.5,Low,High,2,1,B+C>A+C>C+D>B+D>A+B>A+D,0.34,0,0,1,1,1,1,1,1,,0
+competence,tennis,5,B,2,7.7,Low,High,2,1,B+C>A+C>C+D>B+D>A+B>A+D,0.34,0,0,1,1,1,1,1,1,,0
+competence,tennis,5,B,2,8.2,Low,High,2,1,B+C>A+C>C+D>B+D>A+B>A+D,0.34,0,0,1,1,1,1,1,1,,1
+competence,tennis,5,B,2,8.5,Low,High,2,1,B+C>A+C>C+D>B+D>A+B>A+D,0.34,0,0,1,1,1,1,1,1,,0
+competence,tennis,5,C,7.7,1.9,High,Low,-2,6,C+D>B+D>A+D>B+C>A+C>A+B,0.08,2,0,0.586,0.586,0.586,0.905,0.905,0.905,2.171 2.229 2.271 2.329,0
+competence,tennis,5,C,7.7,2,High,Low,-2,6,C+D>B+D>A+D>B+C>A+C>A+B,0.08,4,0,0.586,0.586,0.586,0.905,0.905,0.905,2.171 2.229 2.271 2.329,1
+competence,tennis,5,C,7.7,2.1,High,Low,-2,6,C+D>B+D>A+D>B+C>A+C>A+B,0.08,4,0,0.586,0.586,0.586,0.905,0.905,0.905,2.171 2.229 2.271 2.329,0
+competence,tennis,5,C,7.7,2.2,High,Low,-2,5,C+D>B+D>B+C>A+D>A+C>A+B,0.04,4,0,0.029,0.029,0.029,0.095,0.095,0.095,2.171 2.229 2.271 2.329,0
+competence,tennis,5,C,7.7,4.6,High,Medium,-1,2,C+D>B+C>A+C>B+D>A+D>A+B,0.08,0,0,1,1,1,1,1,1,,0
+competence,tennis,5,C,7.7,4.8,High,Medium,-1,2,C+D>B+C>A+C>B+D>A+D>A+B,0.08,0,0,1,1,1,1,1,1,,1
+competence,tennis,5,C,7.7,5.1,High,Medium,-1,2,C+D>B+C>A+C>B+D>A+D>A+B,0.08,0,0,1,1,1,1,1,1,,0
+competence,tennis,5,C,7.7,5.4,High,Medium,-1,2,C+D>B+C>A+C>B+D>A+D>A+B,0.08,0,0,1,1,1,1,1,1,,0
+competence,tennis,5,D,5.4,1.9,Medium,Low,-1,2,B+C>A+C>C+D>A+B>B+D>A+D,0.08,0,0,0.938,0.938,0.938,1,1,1,2.875 2.975,0
+competence,tennis,5,D,5.4,2,Medium,Low,-1,2,B+C>A+C>C+D>A+B>B+D>A+D,0.08,0,0,0.938,0.938,0.938,1,1,1,2.875 2.975,1
+competence,tennis,5,D,5.4,2.1,Medium,Low,-1,2,B+C>A+C>C+D>A+B>B+D>A+D,0.08,0,0,0.938,0.938,0.938,1,1,1,2.875 2.975,0
+competence,tennis,5,D,5.4,2.2,Medium,Low,-1,2,B+C>A+C>C+D>A+B>B+D>A+D,0.08,0,0,0.938,0.938,0.938,1,1,1,2.875 2.975,0
+competence,tennis,5,D,5.4,7.5,Medium,High,1,2,C+D>B+C>A+C>B+D>A+D>A+B,0.08,0,0,1,1,1,1,1,1,,0
+competence,tennis,5,D,5.4,7.7,Medium,High,1,2,C+D>B+C>A+C>B+D>A+D>A+B,0.08,0,0,1,1,1,1,1,1,,0
+competence,tennis,5,D,5.4,8.2,Medium,High,1,2,C+D>B+C>A+C>B+D>A+D>A+B,0.08,0,0,1,1,1,1,1,1,,1
+competence,tennis,5,D,5.4,8.5,Medium,High,1,2,C+D>B+C>A+C>B+D>A+D>A+B,0.08,0,0,1,1,1,1,1,1,,0
+synergy,tennis,2,A+C,1.4,0.8,High,Low,-2,1,B+C>C+D>A+C>B+D>A+D>A+B,0.08,0,0,1,1,0.708,1,1,0.708,,1
+synergy,tennis,2,A+C,1.4,1,High,Medium,-1,1,B+C>C+D>A+C>B+D>A+D>A+B,0.08,0,0,1,1,1,1,1,1,,1
+synergy,tennis,2,A+D,0.8,1,Low,Medium,1,1,B+C>A+C>C+D>A+D>B+D>A+B,0.14,0,0,1,1,1,1,1,1,,1
+synergy,tennis,2,A+D,0.8,1.4,Low,High,2,1,B+C>A+C>C+D>A+D>B+D>A+B,0.14,0,0,1,1,0.743,1,1,0.743,,1
+synergy,tennis,2,B+C,1.4,0.8,High,Low,-2,2,A+C>C+D>B+C>B+D>A+D>A+B,0.08,0,0,1,1,0.724,1,1,0.724,,1
+synergy,tennis,2,B+C,1.4,1,High,Medium,-1,2,A+C>C+D>B+C>B+D>A+D>A+B,0.08,0,0,1,1,1,1,1,1,,1
+synergy,tennis,2,C+D,1,1.4,Medium,High,1,2,C+D>B+C>A+C>B+D>A+D>A+B,0.08,0,0,1,1,1,1,1,1,,1

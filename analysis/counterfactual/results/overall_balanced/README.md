@@ -1,8 +1,9 @@
 # Counterfactual probe configuration: Overall-balanced (selected 2026-12-01)
 
-Status: **in the task.** `config/ranking.py` `PROBE_CONDITIONS` holds these 12 conditions, looked up by
-original block ID. Tests: `tests/test_ranking.py` (`TestOverallBalancedConditions`, `TestOverallBalancedScreen`).
-The ranking module is still **not wired into `main.py`**. That is a separate step.
+Status: **superseded on 2026-12-03** by Inference-matched Balanced (`../inference_matched_balanced/README.md`),
+which uses two probes of the inferred attribute per block. This was `config/ranking.py` `PROBE_CONDITIONS` from
+2026-12-01 to 2026-12-03; `export_overall_balanced.py` now pins those values itself so this folder still
+reproduces byte-identically.
 
 This replaces configuration P1 (`../p1_selection_notes.md`, 2026-11-25). P1 was selected for the previous
 synergy table (B+C = 0.8, B+D = 1.4). The table now has B+C = 1.4 and B+D = 0.8

@@ -44,9 +44,15 @@ from typing import Dict, List, Sequence, Tuple
 
 from config import settings as S
 from config.paths import COMPETENCE_CSV, DATA_DIR, SYNERGY_CSV
-from config.ranking import PERFORMANCE_RANKING_DOMAINS, PROBE_ORDERS
+from config.ranking import PERFORMANCE_RANKING_DOMAINS
 from recording.stimuli_loader import LEVELS, load_stimuli
 from task.ranking.items import Attributes, Change, load_attributes
+
+# The 2026-11-25 / 2026-12-01 probe order (one competence + one synergy probe per block). It was
+# config.ranking.PROBE_ORDERS until the Inference-matched Balanced configuration (2026-12-03) replaced it;
+# pinned here so this archived analysis still reproduces.
+PROBE_ORDERS = (('competence', 'synergy'), ('competence', 'synergy'), ('synergy', 'competence'),
+                ('synergy', 'competence'), ('synergy', 'competence'), ('competence', 'synergy'))
 
 DEFAULT_OUT = DATA_DIR / "analysis" / "counterfactual"
 

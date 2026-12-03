@@ -1,0 +1,61 @@
+config,block_id,phase,inferred_attribute,domain,position_group_A,position_group_B,probe_pos,probe_id,target,original_value,new_value,original_level,new_level,level_step,direction,kendall_distance,baseline_ranking,revised_ranking,min_adjacent_gap,near_ties_lt_0.5,new_near_ties,first_last_reversal,top_changed,R_changed_design_midpoint,breakpoints_primary
+C,0,phase_1,synergy,cooking,0,1,1,b0_probe1_synergy,A+D,0.8,1.4,Low,High,2,up,2,A+C>A+B>A+D>B+D>B+C>C+D,A+D>A+C>A+B>B+D>B+C>C+D,0.04,B+D/B+C 0.04 (inherited); B+C/C+D 0.10 (inherited),0,0,1,1,
+C,0,phase_1,synergy,cooking,0,1,2,b0_probe2_synergy,B+C,1.4,0.8,High,Low,-2,down,1,A+C>A+B>A+D>B+D>B+C>C+D,A+C>A+B>A+D>B+D>C+D>B+C,0.14,B+D/C+D 0.14 (inherited),0,0,0,1,
+C,1,phase_2,competence,repairing,1,0,1,b1_probe1_competence,B,8.2,1.9,High,Low,-2,down,4,B+C>A+C>A+B>B+D>C+D>A+D,A+C>B+C>C+D>A+B>A+D>B+D,0.7,,0,0,1,0.8,2.6
+C,1,phase_2,competence,repairing,1,0,2,b1_probe2_competence,C,5.1,8.5,Medium,High,1,up,1,B+C>A+C>A+B>B+D>C+D>A+D,B+C>A+C>A+B>C+D>B+D>A+D,2.2,,0,0,0,1,
+C,2,phase_1,synergy,tennis,2,5,1,b2_probe1_synergy,B+C,1.4,0.8,High,Low,-2,down,2,B+C>A+C>C+D>B+D>A+D>A+B,A+C>C+D>B+C>B+D>A+D>A+B,0.08,A+C/C+D 0.34 (inherited); B+D/A+D 0.08 (inherited),0,0,1,1,
+C,2,phase_1,synergy,tennis,2,5,2,b2_probe2_synergy,A+D,0.8,1.4,Low,High,2,up,1,B+C>A+C>C+D>B+D>A+D>A+B,B+C>A+C>C+D>A+D>B+D>A+B,0.14,B+C/A+C 0.14 (inherited); A+C/C+D 0.34 (inherited),0,0,0,1,
+C,3,phase_2,competence,cooking,3,4,1,b3_probe1_competence,D,7.5,1.9,High,Low,-2,down,2,A+C>A+B>A+D>B+D>B+C>C+D,A+C>A+B>B+C>A+D>B+D>C+D,1.26,,0,0,0,1,
+C,3,phase_2,competence,cooking,3,4,2,b3_probe2_competence,B,4.8,1.9,Medium,Low,-1,down,3,A+C>A+B>A+D>B+D>B+C>C+D,A+C>A+D>A+B>C+D>B+D>B+C,0.7,,0,0,0,0.9,1.2
+C,4,phase_1,synergy,repairing,4,3,1,b4_probe1_synergy,A+D,0.8,1.4,Low,High,2,up,2,B+C>A+C>A+B>B+D>C+D>A+D,B+C>A+C>A+B>A+D>B+D>C+D,0.78,,0,0,0,0.925,1.23
+C,4,phase_1,synergy,repairing,4,3,2,b4_probe2_synergy,B+C,1.4,0.8,High,Low,-2,down,2,B+C>A+C>A+B>B+D>C+D>A+D,A+C>A+B>B+C>B+D>C+D>A+D,0.78,,0,0,1,1,
+C,5,phase_2,competence,tennis,5,2,1,b5_probe1_competence,B,2,8.5,Low,High,2,up,1,B+C>A+C>C+D>B+D>A+D>A+B,B+C>A+C>C+D>B+D>A+B>A+D,0.34,A+C/C+D 0.34 (inherited),0,0,0,1,
+C,5,phase_2,competence,tennis,5,2,2,b5_probe2_competence,D,5.4,1.9,Medium,Low,-1,down,2,B+C>A+C>C+D>B+D>A+D>A+B,B+C>A+C>C+D>A+B>B+D>A+D,0.08,B+C/A+C 0.14 (inherited); B+D/A+D 0.08 (inherited),0,0,0,0.938,2.875 2.975
+D,0,phase_1,synergy,cooking,0,1,1,b0_probe1_synergy,A+B,1,0.8,Medium,Low,-1,down,1,A+C>A+B>A+D>B+D>B+C>C+D,A+C>A+D>A+B>B+D>B+C>C+D,0.04,B+D/B+C 0.04 (inherited); B+C/C+D 0.10 (inherited),0,0,0,0.801,0.729 0.737 0.74
+D,0,phase_1,synergy,cooking,0,1,2,b0_probe2_synergy,B+D,0.8,1.4,Low,High,2,up,3,A+C>A+B>A+D>B+D>B+C>C+D,B+D>A+C>A+B>A+D>B+C>C+D,0.1,B+C/C+D 0.10 (inherited),0,0,1,0.955,1.218
+D,1,phase_2,competence,repairing,1,0,1,b1_probe1_competence,B,8.2,1.9,High,Low,-2,down,4,B+C>A+C>A+B>B+D>C+D>A+D,A+C>B+C>C+D>A+B>A+D>B+D,0.7,,0,0,1,0.8,2.6
+D,1,phase_2,competence,repairing,1,0,2,b1_probe2_competence,C,5.1,8.5,Medium,High,1,up,1,B+C>A+C>A+B>B+D>C+D>A+D,B+C>A+C>A+B>C+D>B+D>A+D,2.2,,0,0,0,1,
+D,2,phase_1,synergy,tennis,2,5,1,b2_probe1_synergy,C+D,1,1.4,Medium,High,1,up,2,B+C>A+C>C+D>B+D>A+D>A+B,C+D>B+C>A+C>B+D>A+D>A+B,0.08,B+C/A+C 0.14 (inherited); B+D/A+D 0.08 (inherited),0,0,1,1,
+D,2,phase_1,synergy,tennis,2,5,2,b2_probe2_synergy,B+C,1.4,0.8,High,Low,-2,down,2,B+C>A+C>C+D>B+D>A+D>A+B,A+C>C+D>B+C>B+D>A+D>A+B,0.08,A+C/C+D 0.34 (inherited); B+D/A+D 0.08 (inherited),0,0,1,1,
+D,3,phase_2,competence,cooking,3,4,1,b3_probe1_competence,B,4.8,2.2,Medium,Low,-1,down,3,A+C>A+B>A+D>B+D>B+C>C+D,A+C>A+D>A+B>C+D>B+D>B+C,1,,0,0,0,0.9,1.2
+D,3,phase_2,competence,cooking,3,4,2,b3_probe2_competence,D,7.5,1.9,High,Low,-2,down,2,A+C>A+B>A+D>B+D>B+C>C+D,A+C>A+B>B+C>A+D>B+D>C+D,1.26,,0,0,0,1,
+D,4,phase_1,synergy,repairing,4,3,1,b4_probe1_synergy,B+C,1.4,0.8,High,Low,-2,down,2,B+C>A+C>A+B>B+D>C+D>A+D,A+C>A+B>B+C>B+D>C+D>A+D,0.78,,0,0,1,1,
+D,4,phase_1,synergy,repairing,4,3,2,b4_probe2_synergy,A+D,0.8,1.4,Low,High,2,up,2,B+C>A+C>A+B>B+D>C+D>A+D,B+C>A+C>A+B>A+D>B+D>C+D,0.78,,0,0,0,0.925,1.23
+D,5,phase_2,competence,tennis,5,2,1,b5_probe1_competence,A,1.9,8.2,Low,High,2,up,3,B+C>A+C>C+D>B+D>A+D>A+B,A+C>B+C>C+D>A+D>A+B>B+D,0.48,B+C/C+D 0.48 (inherited),0,0,1,1,
+D,5,phase_2,competence,tennis,5,2,2,b5_probe2_competence,B,2,8.2,Low,High,2,up,1,B+C>A+C>C+D>B+D>A+D>A+B,B+C>A+C>C+D>B+D>A+B>A+D,0.34,A+C/C+D 0.34 (inherited),0,0,0,1,
+E,0,phase_1,synergy,cooking,0,1,1,b0_probe1_synergy,A+C,1.4,0.8,High,Low,-2,down,5,A+C>A+B>A+D>B+D>B+C>C+D,A+B>A+D>B+D>B+C>C+D>A+C,0.04,B+D/B+C 0.04 (inherited); B+C/C+D 0.10 (inherited),0,1,1,1,
+E,0,phase_1,synergy,cooking,0,1,2,b0_probe2_synergy,B+D,0.8,1.4,Low,High,2,up,3,A+C>A+B>A+D>B+D>B+C>C+D,B+D>A+C>A+B>A+D>B+C>C+D,0.1,B+C/C+D 0.10 (inherited),0,0,1,0.955,1.218
+E,1,phase_2,competence,repairing,1,0,1,b1_probe1_competence,A,4.6,1.9,Medium,Low,-1,down,1,B+C>A+C>A+B>B+D>C+D>A+D,B+C>A+B>A+C>B+D>C+D>A+D,0.3,A+B/A+C 0.30 (NEW),1,0,0,0.825,2.65
+E,1,phase_2,competence,repairing,1,0,2,b1_probe2_competence,C,5.1,2.1,Medium,Low,-1,down,2,B+C>A+C>A+B>B+D>C+D>A+D,B+C>A+B>A+C>B+D>A+D>C+D,1.14,,0,0,0,0.857,1.286
+E,2,phase_1,synergy,tennis,2,5,1,b2_probe1_synergy,C+D,1,1.4,Medium,High,1,up,2,B+C>A+C>C+D>B+D>A+D>A+B,C+D>B+C>A+C>B+D>A+D>A+B,0.08,B+C/A+C 0.14 (inherited); B+D/A+D 0.08 (inherited),0,0,1,1,
+E,2,phase_1,synergy,tennis,2,5,2,b2_probe2_synergy,B+C,1.4,0.8,High,Low,-2,down,2,B+C>A+C>C+D>B+D>A+D>A+B,A+C>C+D>B+C>B+D>A+D>A+B,0.08,A+C/C+D 0.34 (inherited); B+D/A+D 0.08 (inherited),0,0,1,1,
+E,3,phase_2,competence,cooking,3,4,1,b3_probe1_competence,D,7.5,1.9,High,Low,-2,down,2,A+C>A+B>A+D>B+D>B+C>C+D,A+C>A+B>B+C>A+D>B+D>C+D,1.26,,0,0,0,1,
+E,3,phase_2,competence,cooking,3,4,2,b3_probe2_competence,C,2.2,8.2,Low,High,2,up,6,A+C>A+B>A+D>B+D>B+C>C+D,A+C>B+C>C+D>A+B>A+D>B+D,0.5,,0,0,0,1,
+E,4,phase_1,synergy,repairing,4,3,1,b4_probe1_synergy,B+C,1.4,0.8,High,Low,-2,down,2,B+C>A+C>A+B>B+D>C+D>A+D,A+C>A+B>B+C>B+D>C+D>A+D,0.78,,0,0,1,1,
+E,4,phase_1,synergy,repairing,4,3,2,b4_probe2_synergy,C+D,1,1.4,Medium,High,1,up,1,B+C>A+C>A+B>B+D>C+D>A+D,B+C>A+C>A+B>C+D>B+D>A+D,0.78,,0,0,0,1,
+E,5,phase_2,competence,tennis,5,2,1,b5_probe1_competence,A,1.9,8.2,Low,High,2,up,3,B+C>A+C>C+D>B+D>A+D>A+B,A+C>B+C>C+D>A+D>A+B>B+D,0.48,B+C/C+D 0.48 (inherited),0,0,1,1,
+E,5,phase_2,competence,tennis,5,2,2,b5_probe2_competence,B,2,8.2,Low,High,2,up,1,B+C>A+C>C+D>B+D>A+D>A+B,B+C>A+C>C+D>B+D>A+B>A+D,0.34,A+C/C+D 0.34 (inherited),0,0,0,1,
+F,0,phase_1,synergy,cooking,0,1,1,b0_probe1_synergy,A+B,1,0.8,Medium,Low,-1,down,1,A+C>A+B>A+D>B+D>B+C>C+D,A+C>A+D>A+B>B+D>B+C>C+D,0.04,B+D/B+C 0.04 (inherited); B+C/C+D 0.10 (inherited),0,0,0,0.801,0.729 0.737 0.74
+F,0,phase_1,synergy,cooking,0,1,2,b0_probe2_synergy,B+D,0.8,1.4,Low,High,2,up,3,A+C>A+B>A+D>B+D>B+C>C+D,B+D>A+C>A+B>A+D>B+C>C+D,0.1,B+C/C+D 0.10 (inherited),0,0,1,0.955,1.218
+F,1,phase_2,competence,repairing,1,0,1,b1_probe1_competence,B,8.2,1.9,High,Low,-2,down,4,B+C>A+C>A+B>B+D>C+D>A+D,A+C>B+C>C+D>A+B>A+D>B+D,0.7,,0,0,1,0.8,2.6
+F,1,phase_2,competence,repairing,1,0,2,b1_probe2_competence,C,5.1,8.5,Medium,High,1,up,1,B+C>A+C>A+B>B+D>C+D>A+D,B+C>A+C>A+B>C+D>B+D>A+D,2.2,,0,0,0,1,
+F,2,phase_1,synergy,tennis,2,5,1,b2_probe1_synergy,C+D,1,1.4,Medium,High,1,up,2,B+C>A+C>C+D>B+D>A+D>A+B,C+D>B+C>A+C>B+D>A+D>A+B,0.08,B+C/A+C 0.14 (inherited); B+D/A+D 0.08 (inherited),0,0,1,1,
+F,2,phase_1,synergy,tennis,2,5,2,b2_probe2_synergy,B+C,1.4,1,High,Medium,-1,down,2,B+C>A+C>C+D>B+D>A+D>A+B,A+C>C+D>B+C>B+D>A+D>A+B,0.08,A+C/C+D 0.34 (inherited); B+D/A+D 0.08 (inherited),0,0,1,1,
+F,3,phase_2,competence,cooking,3,4,1,b3_probe1_competence,B,4.8,2.2,Medium,Low,-1,down,3,A+C>A+B>A+D>B+D>B+C>C+D,A+C>A+D>A+B>C+D>B+D>B+C,1,,0,0,0,0.9,1.2
+F,3,phase_2,competence,cooking,3,4,2,b3_probe2_competence,D,7.5,4.8,High,Medium,-1,down,1,A+C>A+B>A+D>B+D>B+C>C+D,A+C>A+B>A+D>B+C>B+D>C+D,0.68,,0,0,0,0.9,3.75
+F,4,phase_1,synergy,repairing,4,3,1,b4_probe1_synergy,B+C,1.4,0.8,High,Low,-2,down,2,B+C>A+C>A+B>B+D>C+D>A+D,A+C>A+B>B+C>B+D>C+D>A+D,0.78,,0,0,1,1,
+F,4,phase_1,synergy,repairing,4,3,2,b4_probe2_synergy,A+D,0.8,1.4,Low,High,2,up,2,B+C>A+C>A+B>B+D>C+D>A+D,B+C>A+C>A+B>A+D>B+D>C+D,0.78,,0,0,0,0.925,1.23
+F,5,phase_2,competence,tennis,5,2,1,b5_probe1_competence,A,1.9,8.2,Low,High,2,up,3,B+C>A+C>C+D>B+D>A+D>A+B,A+C>B+C>C+D>A+D>A+B>B+D,0.48,B+C/C+D 0.48 (inherited),0,0,1,1,
+F,5,phase_2,competence,tennis,5,2,2,b5_probe2_competence,B,2,8.2,Low,High,2,up,1,B+C>A+C>C+D>B+D>A+D>A+B,B+C>A+C>C+D>B+D>A+B>A+D,0.34,A+C/C+D 0.34 (inherited),0,0,0,1,
+G,0,phase_1,synergy,cooking,0,1,1,b0_probe1_synergy,A+B,1,0.8,Medium,Low,-1,down,1,A+C>A+B>A+D>B+D>B+C>C+D,A+C>A+D>A+B>B+D>B+C>C+D,0.04,B+D/B+C 0.04 (inherited); B+C/C+D 0.10 (inherited),0,0,0,0.801,0.729 0.737 0.74
+G,0,phase_1,synergy,cooking,0,1,2,b0_probe2_synergy,B+D,0.8,1.4,Low,High,2,up,3,A+C>A+B>A+D>B+D>B+C>C+D,B+D>A+C>A+B>A+D>B+C>C+D,0.1,B+C/C+D 0.10 (inherited),0,0,1,0.955,1.218
+G,1,phase_2,competence,repairing,1,0,1,b1_probe1_competence,C,5.1,8.5,Medium,High,1,up,1,B+C>A+C>A+B>B+D>C+D>A+D,B+C>A+C>A+B>C+D>B+D>A+D,2.2,,0,0,0,1,
+G,1,phase_2,competence,repairing,1,0,2,b1_probe2_competence,A,4.6,1.9,Medium,Low,-1,down,1,B+C>A+C>A+B>B+D>C+D>A+D,B+C>A+B>A+C>B+D>C+D>A+D,0.3,A+B/A+C 0.30 (NEW),1,0,0,0.825,2.65
+G,2,phase_1,synergy,tennis,2,5,1,b2_probe1_synergy,C+D,1,1.4,Medium,High,1,up,2,B+C>A+C>C+D>B+D>A+D>A+B,C+D>B+C>A+C>B+D>A+D>A+B,0.08,B+C/A+C 0.14 (inherited); B+D/A+D 0.08 (inherited),0,0,1,1,
+G,2,phase_1,synergy,tennis,2,5,2,b2_probe2_synergy,B+C,1.4,0.8,High,Low,-2,down,2,B+C>A+C>C+D>B+D>A+D>A+B,A+C>C+D>B+C>B+D>A+D>A+B,0.08,A+C/C+D 0.34 (inherited); B+D/A+D 0.08 (inherited),0,0,1,1,
+G,3,phase_2,competence,cooking,3,4,1,b3_probe1_competence,B,4.8,2.2,Medium,Low,-1,down,3,A+C>A+B>A+D>B+D>B+C>C+D,A+C>A+D>A+B>C+D>B+D>B+C,1,,0,0,0,0.9,1.2
+G,3,phase_2,competence,cooking,3,4,2,b3_probe2_competence,D,7.5,4.8,High,Medium,-1,down,1,A+C>A+B>A+D>B+D>B+C>C+D,A+C>A+B>A+D>B+C>B+D>C+D,0.68,,0,0,0,0.9,3.75
+G,4,phase_1,synergy,repairing,4,3,1,b4_probe1_synergy,A+C,1.4,1,High,Medium,-1,down,1,B+C>A+C>A+B>B+D>C+D>A+D,B+C>A+B>A+C>B+D>C+D>A+D,1.04,,0,0,0,1,
+G,4,phase_1,synergy,repairing,4,3,2,b4_probe2_synergy,C+D,1,1.4,Medium,High,1,up,1,B+C>A+C>A+B>B+D>C+D>A+D,B+C>A+C>A+B>C+D>B+D>A+D,0.78,,0,0,0,1,
+G,5,phase_2,competence,tennis,5,2,1,b5_probe1_competence,A,1.9,8.2,Low,High,2,up,3,B+C>A+C>C+D>B+D>A+D>A+B,A+C>B+C>C+D>A+D>A+B>B+D,0.48,B+C/C+D 0.48 (inherited),0,0,1,1,
+G,5,phase_2,competence,tennis,5,2,2,b5_probe2_competence,B,2,8.2,Low,High,2,up,1,B+C>A+C>C+D>B+D>A+D>A+B,B+C>A+C>C+D>B+D>A+B>A+D,0.34,A+C/C+D 0.34 (inherited),0,0,0,1,

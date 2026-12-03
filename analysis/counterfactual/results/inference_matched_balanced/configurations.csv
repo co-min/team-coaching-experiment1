@@ -1,0 +1,6 @@
+config,label,selected,K_synergy_cook_rep_ten,K_synergy_total,K_competence_cook_rep_ten,K_competence_total,K_domain_mismatch,up_synergy,up_competence,mixed_direction_blocks_syn,mixed_direction_blocks_comp,medium_start_up_syn,medium_start_down_syn,medium_start_up_comp,medium_start_down_comp,medium_target_syn,medium_target_comp,two_level_steps_syn,two_level_steps_comp,R_changed_min_syn,R_changed_min_comp,joint_hidden_core_mean_syn,joint_hidden_core_mean_comp,min_adjacent_gap,new_near_ties,first_last_reversals,carryover_detectable_blocks
+C,Kendall-matched (2026-12-03 first proposal),0,3/4/3,10,5/5/3,13,3,3,2,3,2,0,0,1,2,0,0,6,3,0.925,0.8,0.631,0.627,0.04,0,0,6
+D,Inference-matched Balanced (selected),1,4/4/4,12,5/5/4,14,2,3,3,3,1,1,1,1,1,0,0,4,4,0.801,0.8,0.668,0.591,0.04,0,0,6
+E,Kendall-exact,0,8/3/4,15,8/3/4,15,0,3,3,3,1,2,0,0,2,0,0,4,4,0.955,0.825,0.614,0.568,0.04,1,1,6
+F,Kendall-close,0,4/4/4,12,4/5/4,13,1,3,3,3,1,1,1,1,1,1,1,3,3,0.801,0.8,0.667,0.606,0.04,0,0,6
+G,Medium-max (3 / 3),0,4/2/4,10,4/2/4,10,0,3,3,3,1,2,1,1,2,1,1,2,2,0.801,0.825,0.578,0.595,0.04,1,0,6

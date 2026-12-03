@@ -3,7 +3,8 @@ export_overall_balanced.py
 --------------------------
 OFFLINE export of the Overall-balanced counterfactual probe configuration (not imported by the task).
 Recomputes every candidate probe and the six compared configurations from the stimulus tables with the
-task's own code, checks that config/ranking.py PROBE_CONDITIONS is the Overall-balanced set, and writes:
+task's own code, checks the pinned 2026-12-01 PROBE_CONDITIONS (superseded on 2026-12-03 by
+Inference-matched Balanced, see export_inference_matched.py) against the Overall-balanced set, and writes:
 
     python -m analysis.counterfactual.export_overall_balanced     # → analysis/counterfactual/results/overall_balanced/
 
@@ -34,7 +35,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from config.paths import ROOT_DIR
-from config.ranking import PERFORMANCE_RANKING_DOMAINS, PROBE_CONDITIONS, PROBE_ORDERS
+from config.ranking import PERFORMANCE_RANKING_DOMAINS
 from config.settings import BLOCK_ORDERS, BLOCK_PHASES, DOMAINS
 from recording.stimuli_loader import load_stimuli
 from task.ranking.items import Change, kendall_distance, load_attributes
@@ -67,6 +68,21 @@ CONFIGS = {
                            ("D@1.9", "B+D"), ("B@1.9", "B+D"), ("B@8.5", "B+C")],
 }
 SELECTED = "Overall-balanced"
+
+# The 2026-11-25 / 2026-12-01 probe order (one competence + one synergy probe per block). It was
+# config.ranking.PROBE_ORDERS until the Inference-matched Balanced configuration (2026-12-03) replaced it;
+# pinned here so this archived analysis still reproduces.
+PROBE_ORDERS = (('competence', 'synergy'), ('competence', 'synergy'), ('synergy', 'competence'),
+                ('synergy', 'competence'), ('synergy', 'competence'), ('competence', 'synergy'))
+# config.ranking.PROBE_CONDITIONS from 2026-12-01 to 2026-12-03, pinned for the same reason.
+PROBE_CONDITIONS = (
+    {'competence': (('D',), 1.9), 'synergy': (('A', 'D'), 1.4)},
+    {'competence': (('B',), 1.9), 'synergy': (('A', 'D'), 1.4)},
+    {'competence': (('B',), 8.5), 'synergy': (('A', 'C'), 0.8)},
+    {'competence': (('D',), 1.9), 'synergy': (('B', 'D'), 1.4)},
+    {'competence': (('B',), 1.9), 'synergy': (('B', 'D'), 1.4)},
+    {'competence': (('B',), 8.5), 'synergy': (('B', 'C'), 0.8)},
+)
 
 STIM = load_stimuli()
 ATTRS = load_attributes(STIM.synergy)
@@ -250,7 +266,7 @@ def _team_scores(scores, rank_coded=False) -> str:
 
 
 def check_config_matches_task(candidates) -> None:
-    """config/ranking.py PROBE_CONDITIONS must be exactly the Overall-balanced set."""
+    """The pinned 2026-12-01 PROBE_CONDITIONS (above) must be exactly the Overall-balanced set."""
     for block, chosen in enumerate(configuration(candidates, SELECTED)):
         for kind, cand in chosen.items():
             roles, value = PROBE_CONDITIONS[block][kind]
