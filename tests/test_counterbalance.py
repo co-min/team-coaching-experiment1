@@ -29,7 +29,7 @@ import recording.writers as writers
 import task.block as block_mod
 from config import settings as S
 from config.paths import FORCED_FIRST_CSV, ROOT_DIR
-from config.ranking import PERFORMANCE_RANKING_DOMAINS, PROBE_ORDERS
+from config.ranking import PERFORMANCE_RANKING_DOMAINS, PROBE_CONDITIONS
 from config.strings import t
 from recording.stimuli_loader import load_stimuli
 from task.estimate.items import estimate_type_for_phase
@@ -94,7 +94,8 @@ class TestAgreedOrders(unittest.TestCase):
         for group in ('A', 'B'):
             for block_id in block_order(group):
                 self.assertEqual(ranking_domain(block_id), PERFORMANCE_RANKING_DOMAINS[block_id])
-                self.assertEqual(probe_order(block_id), PROBE_ORDERS[block_id])
+                self.assertEqual(probe_order(block_id),
+                                 tuple(f"{kind}:{'+'.join(roles)}" for kind, roles, _ in PROBE_CONDITIONS[block_id]))
 
 
 class TestForcedFirstFileUnchanged(unittest.TestCase):
@@ -203,7 +204,7 @@ class TestSessionInPresentationOrder(unittest.TestCase):
                 got = [a[:7] + (a[7].name,) for a in log['estimates']]
                 self.assertEqual(got, expected_estimates)
 
-                # ranking: once per block with the original block ID (→ domain, probe order, Overall-balanced
+                # ranking: once per block with the original block ID (→ domain, probe order, Inference-matched
                 # conditions), its intro shown, position for the log, hardware passed on, real subject folder
                 expected_rankings = []
                 for position, block_id in enumerate(order):

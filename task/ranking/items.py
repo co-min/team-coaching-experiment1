@@ -300,5 +300,5 @@ class RankingSpec:
     baseline_id:  Optional[str] = None  # 이 블록의 공유 기준(baseline) 순위 id (baseline 자신은 자기 id)
     presentation_pos:     Optional[int] = None   # 이 참가자에게 이 블록이 몇 번째로 제시되는지 (0부터)
     counterbalance_group: Optional[str] = None   # 'A' | 'B'
-    probe_order:  Optional[str] = None  # 이 블록의 probe 순서, 예: 'competence>synergy'
+    probe_order:  Optional[str] = None  # 이 블록의 probe 순서(대상까지), 예: 'synergy:A+B>synergy:B+D'
     extra:        Dict[str, object] = field(default_factory=dict)

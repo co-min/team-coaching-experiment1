@@ -17,7 +17,7 @@ Test-only differences from main.py
     - no subject dialog: --subject (default 'test')
     - output: data/test_single_block/block{N}_{session}/sub-{id}/  (never data/sub-{id}/)
 
-The probes use the block's Overall-balanced conditions (config/ranking.py PROBE_CONDITIONS, looked up
+The probes use the block's Inference-matched Balanced conditions (config/ranking.py PROBE_CONDITIONS, looked up
 by original block ID); the run prints each change with the block's animals and the level shown.
 
 Usage (from the project root)
@@ -68,11 +68,11 @@ def _probe_condition_report(block_id: int, conditions, stim) -> list:
 
 def _check_schedules(block_id: int) -> None:
     """Stop before the window opens if the ranking schedules are invalid (same checks as the previews)."""
-    from config.ranking import PERFORMANCE_RANKING_DOMAINS, PROBE_ORDERS
-    from task.ranking.schedule import probe_order_problems, ranking_domain_problems
+    from config.ranking import PERFORMANCE_RANKING_DOMAINS, PROBE_CONDITIONS
+    from task.ranking.schedule import probe_condition_problems, ranking_domain_problems
 
     problems = ranking_domain_problems(PERFORMANCE_RANKING_DOMAINS, S.BLOCK_PHASES, S.DOMAINS)
-    problems += probe_order_problems(PROBE_ORDERS, S.BLOCK_PHASES, PERFORMANCE_RANKING_DOMAINS)
+    problems += probe_condition_problems(PROBE_CONDITIONS, S.BLOCK_PHASES)
     if problems:
         raise SystemExit("Ranking schedule check failed:\n  " + "\n  ".join(problems))
 
@@ -108,9 +108,9 @@ def _save_test_note(subject_dir, args, session_id, conditions, report) -> None:
         "counterbalancing": "bypassed (presentation_pos 0, counterbalance_group empty)",
         "labjack": args.labjack,
         "neon": args.neon,
-        "probe_conditions_status": "overall_balanced",
-        "probe_conditions_used": {kind: {"roles": list(c.roles), "value": c.value}
-                                  for kind, c in conditions.items()},
+        "probe_conditions_status": "inference_matched_balanced",
+        "probe_conditions_used": [{"probe_pos": position, "kind": c.kind, "roles": list(c.roles), "value": c.value}
+                                  for position, c in enumerate(conditions, start=1)],
         "probe_conditions": report[1:],
     }
     subject_dir.mkdir(parents=True, exist_ok=True)

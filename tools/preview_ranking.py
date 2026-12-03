@@ -6,8 +6,8 @@ For each requested block (shared-baseline design), the same function main.py run
     → hypothetical change 1 → revised ranking 1 (starts from the baseline)
     → "change no longer applies" screen
     → hypothetical change 2 → revised ranking 2 (starts from the baseline again)
-The ranking domain, probe order and probe conditions come from config/ranking.py
-(PERFORMANCE_RANKING_DOMAINS, PROBE_ORDERS, PROBE_CONDITIONS = Overall-balanced configuration),
+The ranking domain and the two probe conditions (in order) come from config/ranking.py
+(PERFORMANCE_RANKING_DOMAINS, PROBE_CONDITIONS = Inference-matched Balanced configuration),
 looked up by original block ID.
 
 Blocks run in the subject's counterbalance order (config/settings.py BLOCK_ORDERS:
@@ -60,13 +60,13 @@ def _resolve_group(subject_id, group_arg):
 def _check_schedule(block_indices, group):
     """Startup check. Stops the preview if a schedule is invalid or a requested block
     does not exist; otherwise prints the schedule in presentation order."""
-    from config.ranking import PERFORMANCE_RANKING_DOMAINS, PROBE_ORDERS
-    from task.ranking.schedule import probe_order, probe_order_problems, ranking_domain, ranking_domain_problems
+    from config.ranking import PERFORMANCE_RANKING_DOMAINS, PROBE_CONDITIONS
+    from task.ranking.schedule import probe_condition_problems, probe_order, ranking_domain, ranking_domain_problems
     from task.schedule import block_order, block_order_problems, presentation_order_problems
 
     n_blocks = len(S.BLOCK_PHASES)
     problems = ranking_domain_problems(PERFORMANCE_RANKING_DOMAINS, S.BLOCK_PHASES, S.DOMAINS)
-    problems += probe_order_problems(PROBE_ORDERS, S.BLOCK_PHASES, PERFORMANCE_RANKING_DOMAINS)
+    problems += probe_condition_problems(PROBE_CONDITIONS, S.BLOCK_PHASES)
     order_problems = block_order_problems(S.BLOCK_ORDERS, n_blocks)
     if not order_problems:   # the presentation check needs valid block IDs (same as main.py)
         order_problems = presentation_order_problems(S.BLOCK_ORDERS, S.BLOCK_PHASES)
@@ -138,10 +138,10 @@ def _print_rankings_table(rows):
 
 def _print_saved_data_check(rows):
     """Check the saved rows with task.ranking.schedule.saved_ranking_problems and print the result."""
-    from config.ranking import PERFORMANCE_RANKING_DOMAINS, PROBE_ORDERS
+    from config.ranking import PERFORMANCE_RANKING_DOMAINS, PROBE_CONDITIONS
     from task.ranking.schedule import saved_ranking_problems
 
-    problems = saved_ranking_problems(rows, PERFORMANCE_RANKING_DOMAINS, S.BLOCK_PHASES, PROBE_ORDERS)
+    problems = saved_ranking_problems(rows, PERFORMANCE_RANKING_DOMAINS, S.BLOCK_PHASES, PROBE_CONDITIONS)
 
     if problems:
         print("\nSaved-data check FAILED:")

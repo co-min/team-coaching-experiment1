@@ -94,7 +94,7 @@ def run_block(env: BlockEnv, block_id: int, presentation_pos: int, n_blocks: int
     # Trials 1–7 → middle estimate + confidence → trials 8–15 → end estimate + confidence (run_block_trials)
     run_block_trials(env, block_id, phase, schedule, cumulative, presentation_pos=presentation_pos)
 
-    # Performance ranking → confidence → probe 1 → reset → probe 2 (Overall-balanced conditions, config/ranking.py)
+    # Performance ranking → confidence → probe 1 → reset → probe 2 (Inference-matched Balanced, config/ranking.py)
     run_block_ranking(env, block_id, presentation_pos)
 
 

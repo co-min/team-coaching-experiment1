@@ -50,7 +50,7 @@ def _trial_after(checkpoint: str) -> int:
 
 
 def _run_ranking(win, stim, subject_id, subject_dir, session_id, block_index) -> bool:
-    """The block's performance + counterfactual ranking (intro included, Overall-balanced conditions).
+    """The block's performance + counterfactual ranking (intro included, Inference-matched Balanced conditions).
     Returns True if aborted with Esc."""
     from task.ranking.assessments import RankingEnv, run_block_rankings
     from task.ranking.inputs import KeySource

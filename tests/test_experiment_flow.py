@@ -36,15 +36,15 @@ from config import confidence as C
 from config import estimate as E
 from config import ranking as R
 from config import settings as S
-from config.ranking import PERFORMANCE_RANKING_DOMAINS, PROBE_CONDITIONS, PROBE_ORDERS
+from config.ranking import PERFORMANCE_RANKING_DOMAINS, PROBE_CONDITIONS
 from hardware import labjack
 from recording.stimuli_loader import load_stimuli
 from task.estimate.items import estimate_type_for_phase
 from task.estimate.run import EstimateEnv
 from task.ranking.assessments import RankingEnv
 from task.ranking.inputs import ScriptedSource
-from task.ranking.items import load_attributes
-from task.ranking.schedule import saved_ranking_problems
+from task.ranking.items import Change, load_attributes, pair_items, true_values
+from task.ranking.schedule import probe_order, saved_ranking_problems
 from task.schedule import block_order, counterbalance_group
 
 STIM = load_stimuli()
@@ -239,7 +239,10 @@ class TestWholeSession(unittest.TestCase):
         for position, block_id in enumerate(order):
             p = 1 if S.BLOCK_PHASES[block_id] == 'phase_1' else 2
             prefix = f'P{p}_BLOCK_{block_id:02d}_RANKING'
-            first, second = (kind.upper() for kind in PROBE_ORDERS[block_id])
+            # both probes change the block's inferred attribute; the probe number keeps the labels apart
+            first, second = (kind.upper() for kind, *_ in PROBE_CONDITIONS[block_id])
+            self.assertEqual(first, R.PROBE_KIND_BY_PHASE[S.BLOCK_PHASES[block_id]].upper())
+            self.assertEqual(first, second)
             expected = [f'{prefix}_START', f'{prefix}_BASELINE_ONSET', f'{prefix}_BASELINE_CONFIRM',
                         f'{prefix}_BASELINE_CONFIDENCE_ONSET', f'{prefix}_BASELINE_CONFIDENCE_3_CONFIRM',
                         f'{prefix}_PROBE1_{first}_CHANGE_ONSET', f'{prefix}_PROBE1_{first}_ONSET',
@@ -269,14 +272,17 @@ class TestWholeSession(unittest.TestCase):
     def _check_rankings(self, subject_dir, order, group):
         rows = _read_csv(subject_dir / 'rankings.csv')
         self.assertEqual(len(rows), 3 * len(order))
-        self.assertEqual(saved_ranking_problems(rows, PERFORMANCE_RANKING_DOMAINS, S.BLOCK_PHASES, PROBE_ORDERS),
+        self.assertEqual(saved_ranking_problems(rows, PERFORMANCE_RANKING_DOMAINS, S.BLOCK_PHASES, PROBE_CONDITIONS),
                          [])
         by_id = {row['ranking_id']: row for row in rows}
+        self.assertEqual(len(by_id), len(rows))                     # no probe overwrote another
         self.assertEqual([row['ranking_id'] for row in rows][::3], [f'b{b}_baseline' for b in order])
 
         for position, block_id in enumerate(order):
             baseline = by_id[f'b{block_id}_baseline']
-            probes = [by_id[f'b{block_id}_probe{pos}_{kind}'] for pos, kind in enumerate(PROBE_ORDERS[block_id], 1)]
+            self.assertEqual(baseline['probe_order'], '>'.join(probe_order(block_id)))
+            probes = [by_id[f'b{block_id}_probe{pos}_{kind}']
+                      for pos, (kind, *_) in enumerate(PROBE_CONDITIONS[block_id], 1)]
             for row in [baseline] + probes:
                 self.assertEqual((row['status'], row['counterbalance_group'], row['presentation_pos'],
                                   row['domain'], row['phase']),
@@ -284,11 +290,18 @@ class TestWholeSession(unittest.TestCase):
                                   S.BLOCK_PHASES[block_id]))
                 for field in ('onset_global', 'confirm_rt', 'confirm_global', 'spearman_true'):
                     self.assertNotEqual(row[field], '', (row['ranking_id'], field))
-            for row in probes:
-                roles, value = PROBE_CONDITIONS[block_id][row['change_kind']]
-                self.assertEqual((row['change_roles'], float(row['change_value'])), ('+'.join(roles), value))
+            domain = PERFORMANCE_RANKING_DOMAINS[block_id]
+            items = pair_items(STIM.animal_groups[block_id], STIM.char_code)
+            for row, (kind, roles, value) in zip(probes, PROBE_CONDITIONS[block_id]):
+                self.assertEqual((row['change_kind'], row['change_roles'], float(row['change_value'])),
+                                 (kind, '+'.join(roles), value))
                 # shared baseline: both probes start from the participant's own baseline
                 self.assertEqual(row['initial_ranking'], baseline['final_ranking'])
+                # and from the original attributes: the truth is this change alone
+                change = Change(kind, roles, value, domain if kind == 'competence' else None)
+                truth = true_values(ATTRS.with_change(change), items, domain)
+                self.assertEqual(row['true_values'], ';'.join(f'{k}:{v}' for k, v in truth.items()))
+                self.assertTrue((subject_dir / 'rankings' / f"{row['ranking_id']}.json").exists())
             self.assertEqual(probes[0]['changed'], 'True')
             self.assertEqual((probes[1]['changed'], probes[1]['final_ranking']), ('False', baseline['final_ranking']))
             self.assertEqual((probes[0]['reset_rt'] == '', probes[1]['reset_rt'] == ''), (True, False))

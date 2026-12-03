@@ -17,8 +17,11 @@ assessments.py
 기준 순위가 시간 초과면 화면 없이 'skipped' 행만 남깁니다. 확신도에서 Esc 면 probe 없이 중단.
 probe(수정 순위) 뒤에는 확신도를 묻지 않습니다.
 
-블록의 phase, 순위 도메인, probe 순서, 가상 변화 조건(Overall-balanced)은 모두 "원래 블록 번호"로
+블록의 phase, 순위 도메인, 가상 변화 조건과 그 순서(Inference-matched Balanced)는 모두 "원래 블록 번호"로
 스케줄에서 찾습니다 (config.ranking). 제시 위치(presentation_pos)는 기록에만 쓰입니다.
+두 probe 는 모두 그 블록에서 추론하는 속성을 바꾸므로 속성이 같을 수 있습니다. 그래서 probe 는 위치로
+구별합니다: ranking_id (= JSON 파일 이름) 는 b{블록}_probe{위치}_{속성}, Neon 라벨은 PROBE{위치}_{속성},
+기준 순위 행의 probe_order 는 'synergy:A+B>synergy:B+D' 처럼 대상까지 적습니다.
 
 숨은 속성(시너지 / 능력)은 순위로 묻지 않습니다. 그 평가는 별도 모듈의
 High / Medium / Low 평가 페이지가 맡습니다.
@@ -47,7 +50,7 @@ LabJack / Neon 이벤트 (hardware/events.py, 코드 P1 / P2 는 "원래 블록"
 import random
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from config import confidence as C
 from config.ranking import PROBE_CONDITIONS, RANKING_KEYS
@@ -72,7 +75,7 @@ from task.ranking.flow import (
 )
 from task.ranking.items import Attributes, Change, RankItem, RankingSpec, load_attributes, pair_items, role_map
 from task.ranking.record import build_ranking_record
-from task.ranking.schedule import probe_order, ranking_domain
+from task.ranking.schedule import probe_label, ranking_domain
 from task.ranking.view import ChangeDisplay, RankingView, domain_label, key_names
 from task.screens.instructions import show_instructions
 
@@ -155,30 +158,27 @@ class BlockRankings:
     confidence: Optional[ConfidenceResponse] = None   # 기준 순위 확신도 (꺼져 있으면 None). status 는 따로
 
 
-def block_conditions(block_index: int) -> Dict[str, ProbeCondition]:
-    """이 블록의 실험용 가상 변화 조건 {'competence': ..., 'synergy': ...}.
+def block_conditions(block_index: int) -> List[ProbeCondition]:
+    """이 블록의 실험용 가상 변화 조건들, 제시 순서대로 [probe 1, probe 2].
 
-    config.ranking.PROBE_CONDITIONS[block_index] (Overall-balanced 구성) 에서 "원래 블록 번호"로 찾습니다.
+    config.ranking.PROBE_CONDITIONS[block_index] (Inference-matched Balanced 구성) 에서 "원래 블록 번호"로
+    찾습니다. 두 조건은 같은 속성(그 블록에서 추론하는 속성)일 수 있으므로 속성이 아니라 위치로 구별합니다.
     """
-    conditions = {}
-    for kind, (roles, value) in PROBE_CONDITIONS[block_index].items():
-        conditions[kind] = ProbeCondition(kind, tuple(roles), value)
+    conditions = []
+    for kind, roles, value in PROBE_CONDITIONS[block_index]:
+        conditions.append(ProbeCondition(kind, tuple(roles), value))
     return conditions
 
 
-def block_probes(block_index: int, conditions: Mapping[str, ProbeCondition]) -> List[Probe]:
-    """이 블록의 probe 들을 스케줄의 순서대로 만듭니다.
+def block_probes(block_index: int, conditions: Sequence[ProbeCondition]) -> List[Probe]:
+    """이 블록의 probe 들을 conditions 의 순서대로 만듭니다 (위치 1, 2, ...).
 
-    conditions : {'competence': ProbeCondition, 'synergy': ProbeCondition}
-    순서는 PROBE_ORDERS[block_index], 도메인은 PERFORMANCE_RANKING_DOMAINS[block_index]
-    — 둘 다 원래 블록 번호로 찾으므로 제시 순서와 상관없습니다.
+    conditions : 제시 순서대로의 ProbeCondition 목록 (예: block_conditions(block_index))
+    도메인은 PERFORMANCE_RANKING_DOMAINS[block_index] — 원래 블록 번호로 찾으므로 제시 순서와 상관없습니다.
     """
     domain = ranking_domain(block_index)
     probes = []
-    for position, kind in enumerate(probe_order(block_index), start=1):
-        condition = conditions[kind]
-        if condition.kind != kind:
-            raise ValueError(f"conditions[{kind!r}] is a {condition.kind!r} condition")
+    for position, condition in enumerate(conditions, start=1):
         probes.append(condition.for_domain(domain, position))
     return probes
 
@@ -266,13 +266,13 @@ def change_display(env: RankingEnv, spec: RankingSpec, change: Change) -> tuple:
 # ── 진입점 ────────────────────────────────────────────────────────────────────
 
 def run_block_rankings(env: RankingEnv, block_index: int, presentation_pos: int,
-                       conditions: Optional[Mapping[str, ProbeCondition]] = None,
+                       conditions: Optional[Sequence[ProbeCondition]] = None,
                        show_intro: bool = True) -> BlockRankings:
     """블록 끝의 순위 평가 전체: 안내 → 공유 기준 순위 → probe 1 → 변화 취소 안내 → probe 2.
 
-    block_index      : 원래 블록 번호. phase·도메인·probe 순서·가상 변화 조건은 이것으로 찾습니다.
+    block_index      : 원래 블록 번호. phase·도메인·가상 변화 조건과 그 순서는 이것으로 찾습니다.
     presentation_pos : 이 참가자에게 이 블록이 몇 번째로 제시되는지 (0부터, 기록용)
-    conditions       : {'competence': ..., 'synergy': ...} 가상 변화 조건.
+    conditions       : 제시 순서대로의 가상 변화 조건 [probe 1, probe 2].
                        None 이면 실험용 조건 block_conditions(block_index) (테스트만 다른 값을 넘김)
     show_intro       : False 면 안내 화면을 건너뜀 (테스트). 시작 이벤트는 그때 기준 순위의 첫 flip 에 나감
     반환              : BlockRankings
@@ -302,7 +302,7 @@ def run_block_rankings(env: RankingEnv, block_index: int, presentation_pos: int,
 
 
 def _run_rankings(env: RankingEnv, block_index: int, presentation_pos: int,
-                  conditions: Optional[Mapping[str, ProbeCondition]]) -> BlockRankings:
+                  conditions: Optional[Sequence[ProbeCondition]]) -> BlockRankings:
     """run_block_rankings 의 본체: 기준 순위 → probe 들. 안내 화면과 시작·끝 이벤트는 바깥에서."""
     phase = BLOCK_PHASES[block_index]
     domain = ranking_domain(block_index)
@@ -310,12 +310,17 @@ def _run_rankings(env: RankingEnv, block_index: int, presentation_pos: int,
         conditions = block_conditions(block_index)
     probes = block_probes(block_index, conditions)
 
+    # 기준 순위 행에 실제로 실행할 probe 들을 대상까지 적어 둡니다, 예: 'synergy:A+B>synergy:B+D'
+    labels = []
+    for probe in probes:
+        labels.append(probe_label(probe.change.kind, probe.change.roles))
+
     # 1단계: 공유 기준 순위 (현재 속성으로 팀 점수 예측)
     baseline_id = f"b{block_index}_baseline"
     baseline_spec = _spec(env, block_index, phase, baseline_id, ranking_type='performance', domain=domain,
                           baseline_id=baseline_id, presentation_pos=presentation_pos,
                           counterbalance_group=env.counterbalance_group,
-                          probe_order='>'.join(probe_order(block_index)))
+                          probe_order='>'.join(labels))
     prompt = rt("rank_prompt_performance", domain=domain_label(domain))
     confidence_views = None
     if C.CONFIDENCE_ENABLED:
