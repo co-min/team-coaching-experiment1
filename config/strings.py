@@ -97,6 +97,22 @@ _STRINGS: dict[str, dict[str, str]] = {
     "estimate_level_high": {"ko": "높음", "en": "HIGH"},
     "estimate_hint_choose":  {"ko": "{low} {mid} {high} 키로 고르세요", "en": "Choose with {low} {mid} {high}"},
     "estimate_hint_confirm": {"ko": "[{confirm}] 확정", "en": "[{confirm}] Confirm"},
+
+    # ── confidence rating (task/confidence) ──────────────────────────────────
+    "confidence_question_estimate": {
+        "ko": "방금 추정한 답변 전반에 대해 얼마나 확신하나요?",
+        "en": "How confident are you in your estimates overall?",
+    },
+    "confidence_question_ranking": {
+        "ko": "방금 정한 순위에 대해 얼마나 확신하나요?",
+        "en": "How confident are you in your ranking?",
+    },
+    "confidence_level_1": {"ko": "전혀 확신이 없다", "en": "Not at all confident"},
+    "confidence_level_2": {"ko": "약간 확신이 있다", "en": "Slightly confident"},
+    "confidence_level_3": {"ko": "어느 정도 확신이 있다", "en": "Moderately confident"},
+    "confidence_level_4": {"ko": "매우 확신이 있다", "en": "Very confident"},
+    "confidence_hint_choose":  {"ko": "{first}–{last} 키로 고르세요", "en": "Choose with {first}–{last}"},
+    "confidence_hint_confirm": {"ko": "[{confirm}] 확정", "en": "[{confirm}] Confirm"},
 }
 
 

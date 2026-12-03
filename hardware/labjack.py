@@ -83,6 +83,12 @@ TRIG_P2_ESTIMATE_RESPONSE = 172
 TRIG_P1_ESTIMATE_END      = 181  # 마지막 질문 종료 또는 Esc
 TRIG_P2_ESTIMATE_END      = 182
 
+# Estimate 확신도 (task/confidence) — estimate END 다음의 독립 구간
+TRIG_P1_ESTIMATE_CONFIDENCE_ONSET   = 153  # 확신도 화면 등장 (flip)
+TRIG_P2_ESTIMATE_CONFIDENCE_ONSET   = 154
+TRIG_P1_ESTIMATE_CONFIDENCE_CONFIRM = 155  # Space 로 확신도 확정 (키 입력 즉시)
+TRIG_P2_ESTIMATE_CONFIDENCE_CONFIRM = 156
+
 # =========================================
 # End-of-block ranking (task/ranking) — phase를 인코딩
 #   phase = 원래 블록의 phase (제시 위치와 무관), 홀수 = P1 / 짝수 = P2
@@ -101,6 +107,10 @@ TRIG_P1_RANKING_REVISED_ONSET  = 21  # 수정 순위 화면 등장 (flip)
 TRIG_P2_RANKING_REVISED_ONSET  = 22
 TRIG_P1_RANKING_CONFIRM        = 23  # Enter 로 순위 제출 (키 입력 즉시, 기준·수정 공통)
 TRIG_P2_RANKING_CONFIRM        = 24
+TRIG_P1_RANKING_CONFIDENCE_ONSET   = 25  # 기준 순위 확신도 화면 등장 (flip, probe 1 앞)
+TRIG_P2_RANKING_CONFIDENCE_ONSET   = 26
+TRIG_P1_RANKING_CONFIDENCE_CONFIRM = 27  # Space 로 확신도 확정 (키 입력 즉시)
+TRIG_P2_RANKING_CONFIDENCE_CONFIRM = 28
 TRIG_P1_RANKING_END            = 31  # 순위 평가 종료 (완료, 시간 초과 또는 Esc)
 TRIG_P2_RANKING_END            = 32
 

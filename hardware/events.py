@@ -34,6 +34,10 @@ from hardware.labjack import (
     TRIG_P1_RANKING_REVISED_ONSET,  TRIG_P2_RANKING_REVISED_ONSET,
     TRIG_P1_RANKING_CONFIRM,        TRIG_P2_RANKING_CONFIRM,
     TRIG_P1_RANKING_END,            TRIG_P2_RANKING_END,
+    TRIG_P1_ESTIMATE_CONFIDENCE_ONSET,   TRIG_P2_ESTIMATE_CONFIDENCE_ONSET,
+    TRIG_P1_ESTIMATE_CONFIDENCE_CONFIRM, TRIG_P2_ESTIMATE_CONFIDENCE_CONFIRM,
+    TRIG_P1_RANKING_CONFIDENCE_ONSET,    TRIG_P2_RANKING_CONFIDENCE_ONSET,
+    TRIG_P1_RANKING_CONFIDENCE_CONFIRM,  TRIG_P2_RANKING_CONFIDENCE_CONFIRM,
 )
 from hardware.neon import section_start_events, section_end_events
 
@@ -348,4 +352,70 @@ def on_ranking_end(neon, lj_handle, phase: int, block_id: int, outcome: str) -> 
     neon.enqueue_events(
         f"{ranking_label(phase, block_id)}_END_{outcome.upper()}",
         metadata={"task_type": "ranking", "phase": phase, "trial_index": None},
+    )
+
+
+# ── Confidence rating (task/confidence) ───────────────────────────────────────
+#
+# One rating after each completed assessment. phase is the ORIGINAL block's phase
+# as an int (1 or 2). assessment is 'estimate' or 'ranking'; checkpoint is
+# 'middle' / 'end' (estimate) or 'baseline' (ranking). Neon labels:
+#     P{phase}_BLOCK_{block_id:02d}_ESTIMATE_{MIDDLE|END}_CONFIDENCE_...
+#     P{phase}_BLOCK_{block_id:02d}_RANKING_BASELINE_CONFIDENCE_...
+# e.g. P1_BLOCK_00_ESTIMATE_MIDDLE_CONFIDENCE_ONSET, ..._CONFIDENCE_3_CONFIRM.
+# task_type is "confidence", trial_index None.
+#
+# The estimate rating is its own segment AFTER the estimate END event (181 / 182);
+# the ranking rating lies inside the ranking, between the baseline confirm and probe 1.
+#
+#   event          estimate (P1/P2)   ranking (P1/P2)   when
+#   onset          153 / 154          25 / 26           flip that first shows the rating
+#   confirm        155 / 156          27 / 28           Space press that confirms a point
+#   timeout / Esc  — (Neon only)      — (Neon only)     no confirmed point
+
+_CONFIDENCE_ONSET_TRIG = {
+    'estimate': {1: TRIG_P1_ESTIMATE_CONFIDENCE_ONSET, 2: TRIG_P2_ESTIMATE_CONFIDENCE_ONSET},
+    'ranking':  {1: TRIG_P1_RANKING_CONFIDENCE_ONSET,  2: TRIG_P2_RANKING_CONFIDENCE_ONSET},
+}
+_CONFIDENCE_CONFIRM_TRIG = {
+    'estimate': {1: TRIG_P1_ESTIMATE_CONFIDENCE_CONFIRM, 2: TRIG_P2_ESTIMATE_CONFIDENCE_CONFIRM},
+    'ranking':  {1: TRIG_P1_RANKING_CONFIDENCE_CONFIRM,  2: TRIG_P2_RANKING_CONFIDENCE_CONFIRM},
+}
+
+
+def confidence_label(assessment: str, phase: int, block_id: int, checkpoint: str) -> str:
+    """Common start of a rating's Neon labels, e.g. 'P2_BLOCK_03_ESTIMATE_END_CONFIDENCE'
+    or 'P1_BLOCK_00_RANKING_BASELINE_CONFIDENCE'."""
+    if assessment == 'estimate':
+        return f"{estimate_label(phase, block_id, checkpoint)}_CONFIDENCE"
+    return f"{ranking_label(phase, block_id, checkpoint.upper())}_CONFIDENCE"
+
+
+def callonflip_confidence_onset(win, neon, lj_handle, assessment: str, phase: int, block_id: int,
+                                checkpoint: str) -> None:
+    """Register rating-onset events for the next win.flip() (the rating's first frame)."""
+    win.callOnFlip(send_trigger, lj_handle, _CONFIDENCE_ONSET_TRIG[assessment][phase])
+    neon.call_on_flip(
+        win,
+        f"{confidence_label(assessment, phase, block_id, checkpoint)}_ONSET",
+        task_type="confidence", phase=phase, trial_index=None,
+    )
+
+
+def on_confidence_confirm(neon, lj_handle, assessment: str, phase: int, block_id: int, checkpoint: str,
+                          response: str) -> None:
+    """Fire immediately when Space confirms a point ('1' … '4')."""
+    send_trigger(lj_handle, _CONFIDENCE_CONFIRM_TRIG[assessment][phase])
+    neon.enqueue_events(
+        f"{confidence_label(assessment, phase, block_id, checkpoint)}_{response}_CONFIRM",
+        metadata={"task_type": "confidence", "phase": phase, "trial_index": None},
+    )
+
+
+def on_confidence_no_response(neon, assessment: str, phase: int, block_id: int, checkpoint: str,
+                              status: str) -> None:
+    """Neon only: a rating ended without a confirmed point. status is 'timeout' or 'aborted'."""
+    neon.enqueue_events(
+        f"{confidence_label(assessment, phase, block_id, checkpoint)}_{status.upper()}",
+        metadata={"task_type": "confidence", "phase": phase, "trial_index": None},
     )
