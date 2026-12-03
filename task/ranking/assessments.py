@@ -4,6 +4,7 @@ assessments.py
 평가(assessment) 하나를 처음부터 끝까지 실행하고, 각 순위의 결과를 저장합니다.
 
     run_block_rankings  블록 끝: 안내 화면 → 공유 기준(baseline) 팀 점수 순위 1번
+                        → 기준 순위 확신도 (순위가 그대로 보이는 채로, config.confidence)
                         → probe 1: 가상 변화 안내 → 수정 순위 (기준 순위에서 출발)
                         → "원래 상황으로" 안내
                         → probe 2: 가상 변화 안내 → 수정 순위 (다시 기준 순위에서 출발)
@@ -11,6 +12,10 @@ assessments.py
 두 수정 순위는 같은 기준 순위에서 출발하고(1번 수정 결과와 무관), 두 가상 변화는
 각각 원래 속성값에 따로 적용됩니다(Attributes.with_change). 기준 순위가 완료되지
 않으면(시간 초과 등) 수정 순위는 진행하지 않습니다 — 빈 자리를 채워 넣지 않습니다.
+
+확신도(CONFIDENCE_ENABLED 일 때): 기준 순위가 저장된 "뒤"에 한 번 묻고 confidence.csv 에 씁니다.
+기준 순위가 시간 초과면 화면 없이 'skipped' 행만 남깁니다. 확신도에서 Esc 면 probe 없이 중단.
+probe(수정 순위) 뒤에는 확신도를 묻지 않습니다.
 
 블록의 phase, 순위 도메인, probe 순서, 가상 변화 조건(Overall-balanced)은 모두 "원래 블록 번호"로
 스케줄에서 찾습니다 (config.ranking). 제시 위치(presentation_pos)는 기록에만 쓰입니다.
@@ -28,6 +33,8 @@ High / Medium / Low 평가 페이지가 맡습니다.
 LabJack / Neon 이벤트 (hardware/events.py, 코드 P1 / P2 는 "원래 블록"의 phase)
     안내 화면 flip            11 / 12   P{p}_BLOCK_{bb}_RANKING_START
     기준 순위 첫 flip         13 / 14   ..._RANKING_BASELINE_ONSET
+    확신도 화면 첫 flip       25 / 26   ..._RANKING_BASELINE_CONFIDENCE_ONSET
+    확신도 Space 로 확정      27 / 28   ..._RANKING_BASELINE_CONFIDENCE_{1-4}_CONFIRM
     가상 변화 화면 첫 flip    15 / 16   ..._RANKING_PROBE{n}_{KIND}_CHANGE_ONSET
     "원래 상황으로" 첫 flip   17 / 18   ..._RANKING_RESET_ONSET          (probe 2 앞)
     수정 순위 첫 flip         21 / 22   ..._RANKING_PROBE{n}_{KIND}_ONSET
@@ -42,24 +49,31 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from config import confidence as C
 from config.ranking import PROBE_CONDITIONS, RANKING_KEYS
 from config.ranking_strings import rt
 from config.settings import BLOCK_PHASES
+from config.strings import t
 from hardware.events import (
     PHASE_INT, callonflip_ranking_onset, callonflip_ranking_start, on_ranking_confirm, on_ranking_end,
     on_ranking_no_response,
 )
 from hardware.neon import NullNeonClient
+from recording.confidence_writers import append_confidence_row
 from recording.ranking_writers import save_ranking
 from recording.stimuli_loader import StimulusSet
+from task.confidence.run import (
+    ConfidenceResponse, ConfidenceSpec, build_confidence_row, run_confidence, skipped_response,
+)
+from task.confidence.view import ConfidenceView
 from task.ranking.flow import (
-    ABORTED, COMPLETE, RankingResult, run_revised_ranking, run_sequential_ranking, show_change_screen,
+    ABORTED, COMPLETE, TIMEOUT, RankingResult, run_revised_ranking, run_sequential_ranking, show_change_screen,
     show_reset_screen,
 )
 from task.ranking.items import Attributes, Change, RankItem, RankingSpec, load_attributes, pair_items, role_map
 from task.ranking.record import build_ranking_record
 from task.ranking.schedule import probe_order, ranking_domain
-from task.ranking.view import ChangeDisplay, domain_label, key_names
+from task.ranking.view import ChangeDisplay, RankingView, domain_label, key_names
 from task.screens.instructions import show_instructions
 
 
@@ -77,6 +91,7 @@ class RankingEnv:
     counterbalance_group: Optional[str] = None   # 'A' | 'B' (task.schedule.counterbalance_group)
     lj_handle:    Any = None                # LabJack 핸들. None 이면 TTL 을 보내지 않음
     neon:         Any = field(default_factory=NullNeonClient)   # Neon 이벤트 (기본: 보내지 않음)
+    confidence_source: Any = None           # 확신도 키 입력 (CONFIDENCE_KEYS). None 이면 확신도 시작 때 실제 키보드로 만듦
 
 
 def make_ranking_env(win, global_clock, stim: StimulusSet, subject_id: str, subject_dir: Path,
@@ -89,7 +104,7 @@ def make_ranking_env(win, global_clock, stim: StimulusSet, subject_id: str, subj
     return RankingEnv(win=win, global_clock=global_clock, source=KeySource(), stim=stim,
                       attrs=load_attributes(stim.synergy), subject_id=subject_id, subject_dir=subject_dir,
                       session_id=session_id, counterbalance_group=counterbalance_group,
-                      lj_handle=lj_handle, neon=neon)
+                      lj_handle=lj_handle, neon=neon, confidence_source=KeySource(C.CONFIDENCE_KEYS))
 
 
 @dataclass(frozen=True)
@@ -136,7 +151,8 @@ class BlockRankings:
     """run_block_rankings 의 결과: 공유 기준 순위 하나와 그 뒤의 수정 순위들."""
     baseline: RankingResult
     revised:  List[RankingResult] = field(default_factory=list)
-    aborted:  bool = False                  # 어느 화면에서든 Esc 로 중단했는지
+    aborted:  bool = False                  # 어느 화면에서든 Esc 로 중단했는지 (확신도 화면 포함)
+    confidence: Optional[ConfidenceResponse] = None   # 기준 순위 확신도 (꺼져 있으면 None). status 는 따로
 
 
 def block_conditions(block_index: int) -> Dict[str, ProbeCondition]:
@@ -301,13 +317,26 @@ def _run_rankings(env: RankingEnv, block_index: int, presentation_pos: int,
                           counterbalance_group=env.counterbalance_group,
                           probe_order='>'.join(probe_order(block_index)))
     prompt = rt("rank_prompt_performance", domain=domain_label(domain))
+    confidence_views = None
+    if C.CONFIDENCE_ENABLED:
+        # 미리 만들어 둠: 기준 순위 제출 직후 확신도가 지체 없이 나타나도록
+        confidence_views = _ranking_confidence_views(env, baseline_spec)
     on_onset, on_end = _ranking_events(env, block_index, 'baseline', 'BASELINE')
     baseline = run_sequential_ranking(env.win, env.global_clock, env.source, baseline_spec,
                                       _shuffled(env, baseline_spec), prompt, on_onset=on_onset, on_end=on_end)
     _save(env, baseline)
     out = BlockRankings(baseline, aborted=baseline.aborted)
     if baseline.status != COMPLETE:
+        if baseline.status == TIMEOUT and C.CONFIDENCE_ENABLED:
+            _save_confidence(env, baseline_spec, baseline, skipped_response('baseline_timeout'))
         return out
+
+    # 1.5단계: 기준 순위 확신도 (기준 순위는 이미 저장됨, 순위는 화면에 그대로)
+    if C.CONFIDENCE_ENABLED:
+        out.confidence = _run_baseline_confidence(env, baseline_spec, baseline, confidence_views)
+        if out.confidence.aborted:
+            out.aborted = True
+            return out
 
     # 두 수정 순위가 함께 쓰는 출발 순위. 튜플이라 1번 수정이 바꿀 수 없습니다.
     original = tuple(baseline.final)
@@ -332,6 +361,54 @@ def _run_rankings(env: RankingEnv, block_index: int, presentation_pos: int,
             out.aborted = True
             return out
     return out
+
+
+def _ranking_confidence_views(env: RankingEnv, baseline_spec: RankingSpec) -> tuple:
+    """기준 순위 확신도 화면: (배경 RankingView, ConfidenceView).
+
+    배경은 기준 순위 화면과 같은 배치이고, 맨 위 안내 문장 자리에 확신도 질문이 들어갑니다.
+    척도는 오른쪽 열(선택지가 있던 자리)에 놓입니다.
+    """
+    n_items = len(pair_items(baseline_spec.group, env.stim.char_code))
+    background = RankingView(env.win, n_items, baseline_spec.group, baseline_spec.domain,
+                             t("confidence_question_ranking"), mode='sequential')
+    scale = ConfidenceView(env.win, question=None, center=(background.option_x, 0), scale=0.6)
+    return background, scale
+
+
+def _baseline_confidence_spec(baseline_spec: RankingSpec, baseline: RankingResult) -> ConfidenceSpec:
+    """기준 순위 확신도의 기록 정보. assessment_id 는 rankings.csv 의 ranking_id 와 같습니다."""
+    return ConfidenceSpec(assessment='ranking', assessment_id=baseline_spec.ranking_id,
+                          block_idx=baseline_spec.block_index, phase=baseline_spec.phase,
+                          phase_number=PHASE_INT[baseline_spec.phase], checkpoint='baseline',
+                          presentation_pos=baseline_spec.presentation_pos, n_items=len(baseline.display_order),
+                          ranking_domain=baseline_spec.domain,
+                          ranking_shown='|'.join(item.key for item in baseline.final) or None,
+                          ranking_shown_animals='|'.join(item.label for item in baseline.final) or None)
+
+
+def _save_confidence(env: RankingEnv, baseline_spec: RankingSpec, baseline: RankingResult,
+                     response: ConfidenceResponse) -> ConfidenceResponse:
+    """확신도 한 줄을 confidence.csv 에 씁니다."""
+    spec = _baseline_confidence_spec(baseline_spec, baseline)
+    append_confidence_row(env.subject_dir, build_confidence_row(spec, response, env.subject_id, env.session_id,
+                                                                env.counterbalance_group))
+    return response
+
+
+def _run_baseline_confidence(env: RankingEnv, baseline_spec: RankingSpec, baseline: RankingResult,
+                             views: tuple) -> ConfidenceResponse:
+    """완료된 기준 순위를 보여 준 채로 확신도를 묻고 저장합니다. Esc 면 status 'aborted'."""
+    background, scale = views
+    source = env.confidence_source
+    if source is None:
+        from task.ranking.inputs import KeySource
+        source = env.confidence_source = KeySource(C.CONFIDENCE_KEYS)
+    ranking = list(baseline.final)
+    response = run_confidence(env.win, env.global_clock, source, scale,
+                              _baseline_confidence_spec(baseline_spec, baseline), env.neon, env.lj_handle,
+                              background=lambda: background.draw_confirmed_ranking(ranking))
+    return _save_confidence(env, baseline_spec, baseline, response)
 
 
 def _probe_screen(probe: Probe) -> str:

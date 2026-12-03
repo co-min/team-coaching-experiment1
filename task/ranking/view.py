@@ -285,6 +285,17 @@ class RankingView:
             self.status.text = rt("rank_confirmed")
             self.status.draw()
 
+    def draw_confirmed_ranking(self, ranking: Sequence[RankItem]) -> None:
+        """The submitted ranking alone (left column, grey "confirmed" outlines), without the
+        options column, the "확정" text or a key hint — background of the confidence rating,
+        whose scale takes the right column and whose question is this view's prompt."""
+        self._draw_frame('')
+        for row, y in enumerate(self.row_y):
+            pos = (self.rank_x, y)
+            if row < len(ranking):
+                self._draw_card(ranking[row], pos)
+            self._draw_outline(pos, R.CONFIRMED_COLOR, 4)
+
     def draw_revised(self, state, confirmed: bool = False) -> None:
         """수정 순위 화면 (state: RevisedRanking).
 

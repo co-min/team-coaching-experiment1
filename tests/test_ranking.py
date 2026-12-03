@@ -20,6 +20,7 @@ from unittest import mock
 
 from psychopy import core, visual
 
+from config import confidence as C
 from config import ranking as R
 from config import settings as S
 from config.ranking_strings import rt
@@ -675,6 +676,10 @@ class ScreenBase(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         p = mock.patch.object(R, 'CONFIRM_FEEDBACK_S', 0.0)
+        p.start()
+        self.addCleanup(p.stop)
+        # The baseline confidence rating has its own tests (tests/test_confidence.py).
+        p = mock.patch.object(C, 'CONFIDENCE_ENABLED', False)
         p.start()
         self.addCleanup(p.stop)
 

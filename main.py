@@ -2,8 +2,10 @@
 Team-managing task — entry point.
 
     session setup → blocks in the subject's counterbalance order → ending
-    each block: phase instruction → trials 1–7 → middle estimate → trials 8–15 → end estimate
-                → performance ranking → probe 1 → reset to the baseline → probe 2
+    each block: phase instruction → trials 1–7 → middle estimate → confidence
+                → trials 8–15 → end estimate → confidence
+                → performance ranking → confidence → probe 1 → reset to the baseline → probe 2
+    (confidence: one overall rating per assessment, config/confidence.py)
 
 Block order: group A (odd subject ID) / B (even) from config.settings.BLOCK_ORDERS.
     presentation_pos (0–5) → block number on screen, BREAK_BEFORE_BLOCKS
@@ -64,8 +66,8 @@ def run_blocks(env: BlockEnv, block_schedules, cumulative: dict) -> None:
 
 def run_block(env: BlockEnv, block_id: int, presentation_pos: int, n_blocks: int,
               schedule, cumulative: dict) -> None:
-    """One block: break / phase instruction → trials 1–7 → middle estimate → trials 8–15 → end estimate
-    → performance ranking → probe 1 → reset to the baseline → probe 2.
+    """One block: break / phase instruction → trials 1–7 → middle estimate → confidence → trials 8–15
+    → end estimate → confidence → performance ranking → confidence → probe 1 → reset to the baseline → probe 2.
 
     schedule must be block_schedules[block_id]. Also used by tools/test_single_block.py.
     """
@@ -89,10 +91,10 @@ def run_block(env: BlockEnv, block_id: int, presentation_pos: int, n_blocks: int
     for d in S.DOMAINS:
         cumulative[d] = 0
 
-    # Trials 1–7 → middle estimate → trials 8–15 → end estimate (all inside run_block_trials)
+    # Trials 1–7 → middle estimate + confidence → trials 8–15 → end estimate + confidence (run_block_trials)
     run_block_trials(env, block_id, phase, schedule, cumulative, presentation_pos=presentation_pos)
 
-    # Performance ranking → probe 1 → reset → probe 2 (Overall-balanced conditions, config/ranking.py)
+    # Performance ranking → confidence → probe 1 → reset → probe 2 (Overall-balanced conditions, config/ranking.py)
     run_block_ranking(env, block_id, presentation_pos)
 
 
