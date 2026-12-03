@@ -69,6 +69,16 @@ FRAME_RATE            = 60       # Hz – recorded in session metadata
 DOMAIN_ONSET_DURATION = 0.7      # seconds domain image is shown before choices appear
 FB_TIME               = 3.5      # feedback screen duration (seconds)
 
+# Time-left bar (task/timer_bar.py): shown at the bottom of any response screen
+# that has a time limit (MAX_RESPONSE_TIME, RANKING_/ESTIMATE_/CONFIDENCE_MAX_TIME).
+TIMER_BAR_WIDTH         = 0.40        # fraction of window width (clears the AprilTags and photodiode)
+TIMER_BAR_HEIGHT        = 10          # pixels
+TIMER_BAR_BOTTOM_MARGIN = 20          # pixels from the bottom edge
+TIMER_BAR_COLOR         = '#bdbdbd'
+TIMER_BAR_WARN_COLOR    = '#F44336'   # used once the time left falls to TIMER_BAR_WARN_FRACTION
+TIMER_BAR_WARN_FRACTION = 0.2
+TIMER_BAR_TRACK_COLOR   = '#444444'
+
 # Gaussian ITI (seconds)
 ITI_MEAN = 1.2
 ITI_SD   = 0.3

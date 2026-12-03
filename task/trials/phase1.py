@@ -6,6 +6,7 @@ from config.settings import MAX_RESPONSE_TIME, DOMAIN_ONSET_DURATION
 from hardware.frame_marker import get_shared_marker
 from recording.frame_logger import FrameRecorder
 from task.keyboard import ArrowKeyboard
+from task.timer_bar import TimerBar
 from hardware.events import (
     callonflip_choice_onset,
     on_choice_lj, on_choice_neon,
@@ -28,6 +29,7 @@ def _run_choice_loop(
     Returns (chosen_idx, char_code, rt) or (None, None, None) on timeout.
     """
     response_clock   = core.Clock()
+    timer_bar        = TimerBar(win, MAX_RESPONSE_TIME)
     preview_idx      = None
     _onset_pending   = True
 
@@ -72,6 +74,7 @@ def _run_choice_loop(
 
         factory.draw_base_scene(phase_type='phase1')
         keyboard.draw()
+        timer_bar.draw(response_clock.getTime())
         if _onset_pending:
             callonflip_choice_onset(win, neon_client, handle, phase, trial_index, slot)
             _onset_pending = False

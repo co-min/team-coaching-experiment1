@@ -38,6 +38,7 @@ from config import confidence as C
 from config.strings import _lang
 from hardware.events import callonflip_confidence_onset, on_confidence_confirm, on_confidence_no_response
 from task.forced_first import BLOCK_TYPE
+from task.timer_bar import TimerBar
 from task.trials.common import stamp_on_flip
 
 # Values of the 'status' column
@@ -126,6 +127,7 @@ def run_confidence(win, global_clock, source, view, spec: ConfidenceSpec, neon, 
     selected = None
     first_press_rt = None
     history = []
+    timer_bar = TimerBar(win, C.CONFIDENCE_MAX_TIME)
 
     def draw(confirmed=False):
         if background:
@@ -140,6 +142,7 @@ def run_confidence(win, global_clock, source, view, spec: ConfidenceSpec, neon, 
     callonflip_confidence_onset(win, neon, lj_handle, spec.assessment, spec.phase_number, spec.block_idx,
                                 spec.checkpoint)
     draw()
+    timer_bar.draw(0.0)
     win.flip()
 
     def ended(status, **fields):
@@ -178,6 +181,7 @@ def run_confidence(win, global_clock, source, view, spec: ConfidenceSpec, neon, 
             return ended(TIMEOUT, end_rt=source.time())
 
         draw()
+        timer_bar.draw(source.time())
         win.flip()
 
 

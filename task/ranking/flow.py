@@ -29,6 +29,7 @@ from config import ranking as R
 from task.ranking.items import RankItem, RankingSpec
 from task.ranking.state import RevisedRanking, SequentialRanking
 from task.ranking.view import ChangeDisplay, RankingView, change_screen_stims, key_names, reset_screen_stims
+from task.timer_bar import TimerBar
 from task.trials.common import stamp_on_flip
 
 # rankings.csv 의 status 열 값
@@ -221,6 +222,7 @@ def _run_screen(win, global_clock, source, draw: Callable[[bool], None],
     """
     log = _EventLog()
     onsets = {'onset': None}
+    timer_bar = TimerBar(win, R.RANKING_MAX_TIME)
 
     # ── 첫 화면 표시: 이전 화면의 키 입력을 버리고, 첫 flip 에 시계를 맞춤 ──
     event.clearEvents()
@@ -229,6 +231,7 @@ def _run_screen(win, global_clock, source, draw: Callable[[bool], None],
     if on_onset:
         on_onset()
     draw(False)
+    timer_bar.draw(0.0)
     win.flip()
     log.add('onset', 0.0, snapshot())
 
@@ -250,6 +253,7 @@ def _run_screen(win, global_clock, source, draw: Callable[[bool], None],
 
         if status is None:
             draw(False)
+            timer_bar.draw(source.time())
             win.flip()
 
     # ── 끝: 이벤트를 먼저 보내고(키 입력 시각에 가깝게), 제출했을 때만 확인 모습을 잠깐 보여 줌 ──

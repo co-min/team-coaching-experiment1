@@ -63,6 +63,7 @@ from task.forced_first import BLOCK_TYPE
 from task.ranking.items import Attributes, load_attributes
 from task.ranking.view import key_names
 from task.screens.instructions import show_instructions
+from task.timer_bar import TimerBar
 from task.trials.common import stamp_on_flip
 
 # Values of the 'status' column
@@ -157,6 +158,7 @@ def _run_question(env: EstimateEnv, view: EstimateView,
     selected = None
     first_press_rt = None
     history = []
+    timer_bar = TimerBar(env.win, E.ESTIMATE_MAX_TIME)
 
     # First frame: drop keys pressed earlier, then on this one flip start the rt clock,
     # stamp onset_global and send the question-onset TTL + Neon event.
@@ -166,6 +168,7 @@ def _run_question(env: EstimateEnv, view: EstimateView,
     callonflip_estimate_question(env.win, env.neon, env.lj_handle, phase, block_index, checkpoint,
                                   question_number)
     view.draw(selected)
+    timer_bar.draw(0.0)
     env.win.flip()
 
     while True:
@@ -199,6 +202,7 @@ def _run_question(env: EstimateEnv, view: EstimateView,
                                 onset_global=onsets['onset'], end_rt=env.source.time())
 
         view.draw(selected)
+        timer_bar.draw(env.source.time())
         env.win.flip()
 
 
