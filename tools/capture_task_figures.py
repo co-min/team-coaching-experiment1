@@ -7,9 +7,9 @@ driven by emulated key presses; each distinct screen state is saved once.
     block1_phase1/   original block 0 (competence visible → synergy estimate)
     block2_phase2/   original block 1 (synergy visible → competence estimate)
         phase instruction → trial 1 (ITI → domain onset → choice 2 with the forced first animal
-        → hover → confirm → feedback) → middle estimate (intro + first question)
-        → end estimate intro → ranking intro → baseline → probe 1 change → revised ranking
-        → reset → probe 2 change → revised ranking
+        → hover → confirm → feedback) → middle estimate (intro + first question) → confidence
+        → end estimate intro → confidence → ranking intro → baseline → baseline confidence
+        → probe 1 change → revised ranking → reset → probe 2 change → revised ranking
     extras/          break screen, ending (leaderboard with placeholder entries)
 
 Trials 2–15 run without a response and are not captured; only the first estimate
@@ -46,6 +46,7 @@ def _script(*keys, t0=0.8, dt=0.8):
 
 
 ESTIMATE_ANSWER = _script('down', 'space')
+CONFIDENCE_ANSWER = _script('3', 'space')
 CONTINUE = _script('space')
 # baseline: place top-to-bottom, submit / probe 1: move the 2nd team to the top / probe 2: submit unchanged
 RANKING_SCRIPTS = [_script(*(['space'] * 6), 'return'), CONTINUE,
@@ -108,6 +109,7 @@ def _install(cap: Capture, stim):
     import task.estimate.run as estimate_run
     import task.ranking.assessments as assessments
     import task.screens.ending as ending_mod
+    from config import confidence as C
     from config import estimate as E
     from recording.stimuli_loader import pair_key
     from task.estimate.run import EstimateEnv
@@ -176,14 +178,16 @@ def _install(cap: Capture, stim):
                            source=ScriptedSource([ESTIMATE_ANSWER] * 12, key_map=E.ESTIMATE_KEYS),
                            stim=stim, attrs=attrs, subject_id=subject_id, subject_dir=subject_dir,
                            session_id=session_id, lj_handle=lj_handle, neon=neon,
-                           counterbalance_group=counterbalance_group)
+                           counterbalance_group=counterbalance_group,
+                           confidence_source=ScriptedSource([CONFIDENCE_ANSWER], key_map=C.CONFIDENCE_KEYS))
 
     def ranking_env(win, global_clock, stim, subject_id, subject_dir, session_id=None,
                     lj_handle=None, neon=None, counterbalance_group=None):
         return RankingEnv(win=win, global_clock=global_clock, source=ScriptedSource(RANKING_SCRIPTS),
                           stim=stim, attrs=attrs, subject_id=subject_id, subject_dir=subject_dir,
                           session_id=session_id, counterbalance_group=counterbalance_group,
-                          lj_handle=lj_handle, neon=neon)
+                          lj_handle=lj_handle, neon=neon,
+                          confidence_source=ScriptedSource([CONFIDENCE_ANSWER], key_map=C.CONFIDENCE_KEYS))
 
     probe = {'change': 0, 'revised': 0}
 
@@ -214,6 +218,8 @@ def _install(cap: Capture, stim):
         mock.patch.object(block_mod, 'make_ranking_env', ranking_env),
         mock.patch.object(block_mod, 'run_block_rankings', reset_probe_count(assessments.run_block_rankings)),
         mock.patch.object(estimate_run, '_run_question', question),
+        mock.patch.object(estimate_run, 'run_confidence', scoped('estimate_confidence', estimate_run.run_confidence)),
+        mock.patch.object(assessments, 'run_confidence', scoped('ranking_confidence', assessments.run_confidence)),
         mock.patch.object(assessments, 'run_sequential_ranking',
                           scoped('ranking_baseline', assessments.run_sequential_ranking)),
         mock.patch.object(assessments, 'show_change_screen', numbered('change', assessments.show_change_screen)),

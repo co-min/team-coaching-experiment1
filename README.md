@@ -22,6 +22,7 @@ python -m tools.preview_estimate # preview the synergy / competence estimate (no
 | domains, trial count, block order, language, timing, window, LabJack/Neon on/off | `config/settings.py` |
 | participant-facing text (ko/en)                     | `config/strings.py`      |
 | estimate checkpoints, competence domains, keys      | `config/estimate.py`     |
+| confidence rating on/off, keys, time limit          | `config/confidence.py`   |
 | ranking domains, probe order / conditions, keys     | `config/ranking.py`      |
 | trigger codes                                       | `hardware/labjack.py`    |
 | stimulus tables / images                            | `stimuli/`               |
@@ -35,10 +36,13 @@ task/                   everything the participant sees
   session.py            subject dialog, window, LabJack + Neon connection
   schedule.py           seeded per-block trial schedules
   block.py              trial loop: ITI → trial → feedback → save (background thread);
-                        estimate after trial 7 (middle) and 15 (end); end-of-block ranking
+                        estimate after trial 7 (middle) and 15 (end), each + confidence;
+                        end-of-block ranking
   estimate/             High / Medium / Low estimate of the hidden attribute
                         items.py (questions + truth), view.py (drawing), run.py (flow + saving)
-  ranking/              end of block: performance ranking → probe 1 → reset → probe 2
+  confidence/           one overall 1–4 confidence rating after each assessment
+                        (middle / end estimate, baseline ranking) → confidence.csv
+  ranking/              end of block: performance ranking → confidence → probe 1 → reset → probe 2
                         assessments.py (flow + events), config in config/ranking.py
   trials/               phase1.py (competence), phase2.py (synergy), common.py
   screens/              instructions, ITI, feedback, ending
@@ -88,7 +92,8 @@ second_choice_onset, selected_team, schedule_version`.
 ## Output (`data/sub-{id}/`)
 
 `session_metadata.json`, `trials.csv`, `frames.csv`, `summary.json`, `estimates.csv`
-(one row per estimate question, written as soon as it is answered),
+(one row per estimate question, written as soon as it is answered), `confidence.csv`
+(one row per confidence rating, 3 per block: middle estimate, end estimate, baseline ranking),
 `neon_event_log.xlsx`, and per trial
 `block_{i}/{phase}/{domain}/{stim_pair_id}/{metadata.json, frame_log.csv}`.
 Column layouts are identical to v3; forced-first columns are appended at the end of `trials.csv`.

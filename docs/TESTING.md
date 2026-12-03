@@ -27,9 +27,10 @@ python -m unittest tests.test_ranking -v       # 하나만
 | `test_counterbalance.py` | 블록 순서 A/B 카운터밸런스 규칙 | 없음 |
 | `test_forced_first_schedule.py` | forced-first CSV 균형·도메인 순서·동물 그룹 | 없음 |
 | `test_estimate.py` | estimate 문항·정답·저장 | 열림 |
+| `test_confidence.py` | 확신도: 문구·키(숫자·숫자패드), estimate END → 확신도 순서, 기준 순위 뒤·probe 1 앞, onset TTL·Neon·onset_global·rt 시계가 같은 flip, Esc / 시간 초과 / skipped 행, 이전 키 무시 | 열림 |
 | `test_ranking.py` | ranking / probe 조건·저장, ranking LabJack 코드·Neon 이벤트 | 열림 |
 | `test_trial_flow.py` | Phase 1/2 trial을 가짜 키 입력으로 실제 실행, LabJack 코드·Neon 이벤트 확인 (~1분) | 열림 |
-| `test_experiment_flow.py` | `main.main()` 세션 전체를 A·B 그룹으로 실행: 블록 순서, estimate → ranking → 다음 블록, rankings.csv, LabJack·Neon 순서 (~1분) | 열림 |
+| `test_experiment_flow.py` | `main.main()` 세션 전체를 A·B 그룹으로 실행: 블록 순서, estimate → 확신도 → ranking → 다음 블록, rankings.csv, confidence.csv 18행, LabJack·Neon 순서 (~1분) | 열림 |
 
 - `test_trial_flow`는 `send_trigger`를 기록기로 바꾸고 Neon은 `FakeNeon`을 쓰므로 하드웨어로는 아무것도 나가지 않는다.
 - 창이 뜨는 테스트 중에는 마우스/키보드를 건드리지 않는다.
@@ -47,8 +48,8 @@ python -m tools.test_single_block --block 3 --subject pilot01 --labjack --neon
 흐름 (`main.run_block`과 같은 함수 사용):
 
 ```
-지시문 → trial 1–7 → 중간 estimate → trial 8–15 → 끝 estimate
-→ performance ranking → probe 1 → "변경 해제" → probe 2 → 종료
+지시문 → trial 1–7 → 중간 estimate → 확신도 → trial 8–15 → 끝 estimate → 확신도
+→ performance ranking → 확신도 → probe 1 → "변경 해제" → probe 2 → 종료
 ```
 
 - 창 모드, 피험자 입력창 없음 (`--subject`, 기본값 `test`)
@@ -68,8 +69,8 @@ python -m tools.preview_estimate --blocks 1 --checkpoints middle,end
 python -m tools.preview_estimate --blocks 0 --checkpoints end --with-ranking
 python -m tools.preview_estimate --eng --fullscr
 ```
-키: ← LOW, ↓ MEDIUM, → HIGH, Space 확정, Esc 중단.
-저장: `data/preview/sub-{id}/{session}/estimates.csv` — 끝나면 정답과 함께 출력.
+키: ← LOW, ↓ MEDIUM, → HIGH, Space 확정, Esc 중단. 각 estimate 뒤 확신도: 1–4(숫자패드도 가능), Space 확정.
+저장: `data/preview/sub-{id}/{session}/estimates.csv`, `confidence.csv` — 끝나면 정답과 함께 출력.
 
 ### ranking
 ```bash

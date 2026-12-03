@@ -130,6 +130,11 @@ class TestSessionInPresentationOrder(unittest.TestCase):
             log['steps'].append(('estimate', checkpoint))
             return SimpleNamespace(aborted=False)
 
+        def fake_run_estimate_confidence(env, result, block_id, phase, trial_after, presentation_pos=None,
+                                         view=None):
+            log['steps'].append(('confidence', trial_after))
+            return SimpleNamespace(aborted=False)
+
         def fake_run_rankings(env, block_id, presentation_pos, conditions=None, show_intro=True):
             log['rankings'].append((block_id, presentation_pos, conditions, show_intro,
                                     env.counterbalance_group, env.lj_handle, env.neon, env.subject_dir))
@@ -150,6 +155,8 @@ class TestSessionInPresentationOrder(unittest.TestCase):
              mock.patch.object(block_mod, 'make_estimate_env',
                                lambda *a, **k: SimpleNamespace(**k)), \
              mock.patch.object(block_mod, 'run_estimate', fake_run_estimate), \
+             mock.patch.object(block_mod, 'make_estimate_confidence_view', lambda win: None), \
+             mock.patch.object(block_mod, 'run_estimate_confidence', fake_run_estimate_confidence), \
              mock.patch.object(block_mod, 'make_ranking_env',
                                lambda *a, **k: SimpleNamespace(subject_dir=a[4], **k)), \
              mock.patch.object(block_mod, 'run_block_rankings', fake_run_rankings), \
@@ -220,9 +227,9 @@ class TestSessionInPresentationOrder(unittest.TestCase):
                         expected_steps.append(('instruction',))
                     expected_steps.append(('instruction',))
                     expected_steps += [('trial', n) for n in range(1, 8)]
-                    expected_steps.append(('estimate', 'middle'))
+                    expected_steps += [('estimate', 'middle'), ('confidence', 7)]
                     expected_steps += [('trial', n) for n in range(8, S.N_TRIALS_PER_BLOCK + 1)]
-                    expected_steps.append(('estimate', 'end'))
+                    expected_steps += [('estimate', 'end'), ('confidence', S.N_TRIALS_PER_BLOCK)]
                     expected_steps.append(('ranking', block_id))
                 self.assertEqual(log['steps'], expected_steps)
 

@@ -6,7 +6,8 @@ The estimate type comes from the block's phase (config/settings.py BLOCK_PHASES)
     phase_2 (synergy visible)    → Competence estimate: 4 animals, one domain each (COMPETENCE_ESTIMATE_MAP)
 so the default --blocks 0,1 shows one of each.
 
-For each requested block, each requested checkpoint runs in order (middle, then end).
+For each requested block, each requested checkpoint runs in order (middle, then end),
+each followed by its overall confidence rating (config/confidence.py CONFIDENCE_ENABLED).
 With --with-ranking, the block's performance + counterfactual ranking follows the end
 estimate, as in the planned block flow (placeholder probe conditions, see tools/preview_ranking.py).
 
@@ -17,8 +18,9 @@ Usage (from the project root)
     python -m tools.preview_estimate --blocks 0 --checkpoints end --with-ranking
     python -m tools.preview_estimate --eng --fullscr
 
-Keys: ← LOW, ↓ MEDIUM, → HIGH, Space confirm, Esc abort (config/estimate.py ESTIMATE_KEYS).
-Output: data/preview/sub-{id}/{session}/estimates.csv (+ rankings.csv with --with-ranking).
+Keys: ← LOW, ↓ MEDIUM, → HIGH, Space confirm, Esc abort (config/estimate.py ESTIMATE_KEYS);
+confidence: 1–4 (or numpad), Space confirm (config/confidence.py CONFIDENCE_KEYS).
+Output: data/preview/sub-{id}/{session}/estimates.csv, confidence.csv (+ rankings.csv with --with-ranking).
 After the run, the saved rows are printed with their true values (never shown on screen).
 """
 
@@ -109,7 +111,8 @@ def main() -> None:
         _trial_after(checkpoint)                 # stops here on an unknown name
 
     from task.estimate.items import estimate_type_for_phase
-    from task.estimate.run import make_estimate_env, run_estimate
+    from config.confidence import CONFIDENCE_ENABLED
+    from task.estimate.run import make_estimate_env, run_estimate, run_estimate_confidence
     from task.screens.instructions import show_instructions
 
     stim = load_stimuli()
@@ -132,6 +135,9 @@ def main() -> None:
                                        f"(learning trials skipped)\n\n[Space]", advance_key='space')
                 result = run_estimate(env, block_index, phase, checkpoint, trial_after)
                 if result.aborted:
+                    return
+                if CONFIDENCE_ENABLED and run_estimate_confidence(env, result, block_index, phase,
+                                                                  trial_after).aborted:
                     return
                 if checkpoint == 'end' and args.with_ranking:
                     if _run_ranking(win, stim, args.subject_id, subject_dir, session_id, block_index):
