@@ -226,10 +226,13 @@ def _question_texts(item: EstimateItem, items: List[EstimateItem], position: int
     }
 
 
-def _show_intro(win, estimate_type: str, checkpoint: str) -> None:
-    """Instruction screen before the first question. Advances with the confirm key."""
+def _show_intro(win, estimate_type: str, checkpoint: str, domain: str = "") -> None:
+    """Instruction screen before the first question. Advances with the confirm key.
+
+    domain: display name filled into the competence intro; the synergy intro ignores it.
+    """
     keys = key_names(E.ESTIMATE_KEYS)
-    text = t(f"estimate_intro_{estimate_type}", checkpoint=t(f"estimate_checkpoint_{checkpoint}"),
+    text = t(f"estimate_intro_{estimate_type}", checkpoint=t(f"estimate_checkpoint_{checkpoint}"), domain=domain,
              low=keys['low'], mid=keys['mid'], high=keys['high'], confirm=keys['confirm'])
     show_instructions(win, text, advance_key=E.ESTIMATE_KEYS['confirm'][0])
 
@@ -337,7 +340,8 @@ def run_estimate(env: EstimateEnv, block_index: int, phase: str, checkpoint: str
     # Start event on the next flip: the intro screen, or the first question without an intro.
     callonflip_estimate_start(env.win, env.neon, env.lj_handle, phase_number, block_index, checkpoint)
     if show_intro:
-        _show_intro(env.win, estimate_type, checkpoint)
+        domain = domain_name(items[0].domain) if estimate_type != SYNERGY else ""
+        _show_intro(env.win, estimate_type, checkpoint, domain)
 
     result = EstimateResult(estimate_id=this_id, estimate_type=estimate_type, checkpoint=checkpoint,
                              items=items)

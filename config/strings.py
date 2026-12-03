@@ -16,39 +16,43 @@ def _lang() -> str:
 _STRINGS: dict[str, dict[str, str]] = {
     "inst_phase1": {
         "ko": "[{block_num} / {total_blocks}]\n\n"
-              "이번 단계에서, 각자 수행하는 능력이 보여요.\n"
-              "숨겨진 팀워크를 생각하면서 만점인 동물 두 마리를 찾아볼까요?{forced_note}\n\n"
+              "이번 블록에서는 각 캐릭터의 개인 실력이 보여요.\n"
+              "팀워크는 숨겨져 있어요.\n"
+              "이번 블록의 총점을 최대한 높이는 것이 목표예요.{forced_note}\n\n"
               "[Space] 키를 눌러 시작",
         "en": "[{block_num} / {total_blocks}]\n\n"
-              "In this phase, you can see each animal's individual performance.\n"
-              "Think about their hidden teamwork and find the two animals with a perfect score.{forced_note}\n\n"
+              "In this block, you can see each character's individual skill.\n"
+              "Teamwork is hidden.\n"
+              "Your goal is to maximize your total score in this block.{forced_note}\n\n"
               "Press [Space] to start",
     },
     "inst_phase2": {
         "ko": "[{block_num} / {total_blocks} 블록]\n\n"
-              "이번 단계에서, 협력하는 팀워크가 보여요.\n"
-              "숨겨진 수행하는 능력을 예상하면서 만점인 동물 두 마리를 찾아볼까요?{forced_note}\n\n"
+              "이번 블록에서는 캐릭터 사이의 팀워크가 보여요.\n"
+              "개인 실력은 숨겨져 있어요.\n"
+              "이번 블록의 총점을 최대한 높이는 것이 목표예요.{forced_note}\n\n"
               "[Space] 키를 눌러 시작",
         "en": "[Block {block_num} / {total_blocks}]\n\n"
-              "In this phase, you can see how well the animals cooperate.\n"
-              "Guess their hidden individual performance and find the two animals with a perfect score.{forced_note}\n\n"
+              "In this block, you can see the teamwork between characters.\n"
+              "Individual skill is hidden.\n"
+              "Your goal is to maximize your total score in this block.{forced_note}\n\n"
               "Press [Space] to start",
     },
     # Inserted into inst_phase1/2 as {forced_note} only when FIRST_CHOICE_MODE == 'forced'
     "inst_forced_note": {
-        "ko": "\n첫 번째 동물은 미리 정해져 있어요. 나머지 세 마리 중에서 짝꿍을 골라 주세요.",
-        "en": "\nThe first animal is assigned for you. Choose its partner from the other three.",
+        "ko": "\n첫 번째 캐릭터는 이미 정해져 있어요. 나머지 세 캐릭터 중에서 짝을 골라 주세요.",
+        "en": "\nThe first character is already assigned for you. Choose a partner from the remaining three.",
     },
     "inst_break": {
-        "ko": "잠시 휴식 시간입니다.\n\n준비가 되면 실험자가 실험을 재개합니다.",
-        "en": "Take a short break.\n\nThe experimenter will resume the task when you are ready.",
+        "ko": "잠시 휴식 시간입니다.\n\n계속할 준비가 되면 실험자에게 알려 주세요.",
+        "en": "Take a short break.\n\nLet the experimenter know when you are ready to continue.",
     },
 
     # ── ending screen ────────────────────────────────────────────────────────
-    "ending_title":              {"ko": "게임이 끝났습니다!", "en": "The game is over!"},
-    "ending_subtitle":           {"ko": "수고하셨습니다.", "en": "Well done!"},
+    "ending_title":              {"ko": "과제가 끝났습니다", "en": "Task complete"},
+    "ending_subtitle":           {"ko": "참여해 주셔서 감사합니다.", "en": "Thank you for participating"},
     "ending_leaderboard_header": {"ko": "순위표  (정답률 기준)", "en": "Leaderboard  (by accuracy)"},
-    "ending_me_tag":             {"ko": "  ← 나", "en": "  ← Me"},
+    "ending_me_tag":             {"ko": "  ← 나", "en": "  ← You"},
     "ending_rank_label":         {"ko": "{rank}위", "en": "#{rank}"},
     "ending_stats": {
         "ko": "정답률  {accuracy}   ·   총 점수  {score}점   ·   소요시간  {elapsed}",
@@ -67,35 +71,35 @@ _STRINGS: dict[str, dict[str, str]] = {
 
     # ── attribute estimate (task/estimate) ───────────────────────────────────
     "estimate_intro_synergy": {
-        "ko": "{checkpoint}\n\n지금까지의 게임을 떠올리며\n두 동물이 함께할 때의 팀워크가 어느 정도인지 평가해 주세요.\n\n"
+        "ko": "{checkpoint}\n\n지금까지의 경험을 바탕으로\n각 캐릭터 쌍의 팀워크를 추정해 주세요.\n\n"
               "{low} 낮음    {mid} 보통    {high} 높음\n고른 뒤 [{confirm}] 키로 확정해요.\n\n[{confirm}] 키를 눌러 시작",
-        "en": "{checkpoint}\n\nThinking back on the games so far,\nrate the synergy of each pair of animals.\n\n"
+        "en": "{checkpoint}\n\nBased on your experience,\nestimate the teamwork between each pair of characters.\n\n"
               "{low} Low    {mid} Medium    {high} High\nThen press [{confirm}] to confirm.\n\nPress [{confirm}] to start",
     },
     "estimate_intro_competence": {
-        "ko": "{checkpoint}\n\n지금까지의 게임을 떠올리며\n각 동물 한 마리의 실력이 어느 정도인지 평가해 주세요.\n\n"
+        "ko": "{checkpoint}\n\n지금까지의 경험을 바탕으로\n각 캐릭터의 {domain} 개인 실력을 추정해 주세요.\n\n"
               "{low} 낮음    {mid} 보통    {high} 높음\n고른 뒤 [{confirm}] 키로 확정해요.\n\n[{confirm}] 키를 눌러 시작",
-        "en": "{checkpoint}\n\nThinking back on the games so far,\nrate the competence of each animal on its own.\n\n"
+        "en": "{checkpoint}\n\nBased on your experience,\nestimate each character's individual skill in {domain}.\n\n"
               "{low} Low    {mid} Medium    {high} High\nThen press [{confirm}] to confirm.\n\nPress [{confirm}] to start",
     },
-    "estimate_checkpoint_middle": {"ko": "중간 평가", "en": "Middle estimate"},
-    "estimate_checkpoint_end":    {"ko": "마지막 평가", "en": "End estimate"},
-    "estimate_title_synergy":     {"ko": "팀워크 평가", "en": "SYNERGY ESTIMATE"},
-    "estimate_title_competence":  {"ko": "실력 평가", "en": "COMPETENCE ESTIMATE"},
+    "estimate_checkpoint_middle": {"ko": "중간 평가", "en": "Middle-block estimate"},
+    "estimate_checkpoint_end":    {"ko": "마지막 평가", "en": "End-of-block estimate"},
+    "estimate_title_synergy":     {"ko": "팀워크 평가", "en": "TEAMWORK ESTIMATE"},
+    "estimate_title_competence":  {"ko": "개인 실력 평가", "en": "INDIVIDUAL SKILL ESTIMATE"},
     "estimate_counter_pair":      {"ko": "팀 {n} / {total}", "en": "Pair {n} / {total}"},
-    "estimate_counter_animal":    {"ko": "동물 {n} / {total}", "en": "Animal {n} / {total}"},
+    "estimate_counter_animal":    {"ko": "캐릭터 {n} / {total}", "en": "Character {n} / {total}"},
     "estimate_question_synergy": {
-        "ko": "이 두 동물의 팀워크는 어느 정도일까요?",
-        "en": "How would you rate the synergy\nbetween these animals?",
+        "ko": "이 두 캐릭터의 팀워크는 어느 정도일까요?",
+        "en": "How good is the teamwork\nbetween these characters?",
     },
     "estimate_question_competence": {
-        "ko": "이 동물의 {domain} 실력은 어느 정도일까요?",
-        "en": "How would you rate this animal's\ncompetence in {domain}?",
+        "ko": "이 캐릭터의 {domain} 개인 실력은 어느 정도일까요?",
+        "en": "How good is this character's\nindividual skill in {domain}?",
     },
     "estimate_level_low":  {"ko": "낮음", "en": "LOW"},
     "estimate_level_mid":  {"ko": "보통", "en": "MEDIUM"},
     "estimate_level_high": {"ko": "높음", "en": "HIGH"},
-    "estimate_hint_choose":  {"ko": "{low} {mid} {high} 키로 고르세요", "en": "Choose with {low} {mid} {high}"},
+    "estimate_hint_choose":  {"ko": "{low} {mid} {high} 키로 고르세요", "en": "Select with {low} {mid} {high}"},
     "estimate_hint_confirm": {"ko": "[{confirm}] 확정", "en": "[{confirm}] Confirm"},
 
     # ── confidence rating (task/confidence) ──────────────────────────────────
