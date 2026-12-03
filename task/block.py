@@ -1,6 +1,7 @@
 """Block-level trial orchestration — schedule execution, scoring, I/O, the
 attribute estimates between trials (after trial 7 and after the last trial),
-and the end-of-block ranking (run_block_ranking, called by main.run_block).
+each followed by its confidence rating, and the end-of-block ranking
+(run_block_ranking, called by main.run_block).
 
 Two numbers describe a block; keep them apart:
     block_index      original block ID (0–5). Decides the phase, animals, trial
@@ -17,6 +18,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 from psychopy import core
 
+from config import confidence as C
 from hardware.events import on_block_start, PHASE_INT
 from recording.frame_logger import make_frame_log, get_rows
 from recording.stimuli_loader import StimulusSet, pair_key
@@ -26,7 +28,7 @@ from recording.writers import (
     save_frame_log, append_trial_row, append_frame_rows, get_subject_dir,
 )
 from task.estimate.items import checkpoint_after_trial
-from task.estimate.run import make_estimate_env, run_estimate
+from task.estimate.run import make_estimate_confidence_view, make_estimate_env, run_estimate, run_estimate_confidence
 from task.forced_first import forced_first_for
 from task.ranking.assessments import make_ranking_env, run_block_rankings
 from task.screens.feedback import run_feedback
@@ -96,22 +98,39 @@ def _score_and_feedback(env: BlockEnv, result, phase, domain, char_order,
 
 def run_block_estimate(env: BlockEnv, block_index: int, phase: str, checkpoint: str, trial_after: int,
                         presentation_pos: Optional[int] = None) -> None:
-    """Middle / end attribute estimate (task/estimate). Answers go to data/sub-{id}/estimates.csv.
+    """Middle / end attribute estimate (task/estimate), then its overall confidence rating.
 
-    LabJack / Neon events are sent through env.handle / env.neon_client.
-    Esc during the estimate ends the session, the same as Esc during a trial:
-    core.quit() raises SystemExit, so main()'s finally block still flushes Neon
-    and closes the LabJack (the estimate-end event is already queued by then).
+    Answers go to data/sub-{id}/estimates.csv, the rating to confidence.csv
+    (only when config.confidence.CONFIDENCE_ENABLED).
+    LabJack / Neon events are sent through env.handle / env.neon_client:
+        estimate START … last answer confirm → estimate END → confidence onset → confidence confirm
+    The two have separate statuses. Esc during either ends the session, the same as
+    Esc during a trial: core.quit() raises SystemExit, so main()'s finally block still
+    flushes Neon and closes the LabJack (the end / aborted events are queued by then).
+    An Esc during the estimate skips the rating.
     """
     estimate_env = make_estimate_env(env.win, env.global_clock, env.stim, env.subject_id,
                                        get_subject_dir(env.subject_id), env.session_id,
                                        lj_handle=env.handle, neon=env.neon_client,
                                        counterbalance_group=env.counterbalance_group)
+    confidence_view = None
+    if C.CONFIDENCE_ENABLED:
+        # Built now, so the rating follows the last answer without a gap.
+        confidence_view = make_estimate_confidence_view(env.win)
+
     result = run_estimate(estimate_env, block_index, phase, checkpoint, trial_after,
                            presentation_pos=presentation_pos)
     if result.aborted:
         env.win.close()
         core.quit()
+        return
+
+    if C.CONFIDENCE_ENABLED:
+        confidence = run_estimate_confidence(estimate_env, result, block_index, phase, trial_after,
+                                             presentation_pos=presentation_pos, view=confidence_view)
+        if confidence.aborted:
+            env.win.close()
+            core.quit()
 
 
 def run_block_ranking(env: BlockEnv, block_index: int, presentation_pos: int) -> None:

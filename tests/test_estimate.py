@@ -25,6 +25,7 @@ import hardware.events as hw_events
 import hardware.labjack as labjack
 import task.estimate.run as run_mod
 import task.block as block_mod
+from config import confidence as C
 from config import estimate as E
 from config import settings as S
 from config.paths import COMPETENCE_CSV, SYNERGY_CSV
@@ -324,6 +325,7 @@ class TestBlockFlowOrder(unittest.TestCase):
         env = SimpleNamespace(win=mock.Mock(), global_clock=None, stim=STIM, subject_id='x', session_id=None,
                               handle=None, neon_client=None, counterbalance_group=None)
         with mock.patch.object(block_mod, 'make_estimate_env', lambda *a, **k: None), \
+             mock.patch.object(C, 'CONFIDENCE_ENABLED', False), \
              mock.patch.object(block_mod, 'run_estimate', lambda *a, **k: SimpleNamespace(aborted=True)), \
              mock.patch.object(block_mod.core, 'quit') as quit_mock:
             block_mod.run_block_estimate(env, 0, 'phase_1', 'middle', 7)
@@ -355,7 +357,8 @@ class TestEstimateEventCodes(unittest.TestCase):
             for animal_index in labjack.ANIMAL_IDX.values():
                 other_codes.add(base + animal_index)
 
-        self.assertEqual(estimate_codes, {151, 152, 161, 162, 171, 172, 181, 182})
+        # 153–156: the estimate's confidence rating (task/confidence)
+        self.assertEqual(estimate_codes, {151, 152, 153, 154, 155, 156, 161, 162, 171, 172, 181, 182})
         self.assertEqual(estimate_codes & other_codes, set())
         for code in estimate_codes | other_codes:
             self.assertTrue(1 <= code <= 255, code)          # 8 EIO data lines
@@ -398,6 +401,7 @@ class TestEstimateEventCodes(unittest.TestCase):
         env = SimpleNamespace(win=None, global_clock=None, stim=STIM, subject_id='x', session_id='S',
                               handle='LJ', neon_client='NEON', counterbalance_group='B')
         with mock.patch.object(block_mod, 'make_estimate_env', fake_make_env), \
+             mock.patch.object(C, 'CONFIDENCE_ENABLED', False), \
              mock.patch.object(block_mod, 'run_estimate', fake_run):
             block_mod.run_block_estimate(env, 5, 'phase_2', 'end', 15, presentation_pos=2)
         self.assertEqual(seen['env_kwargs'], {'lj_handle': 'LJ', 'neon': 'NEON', 'counterbalance_group': 'B'})

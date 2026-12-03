@@ -9,6 +9,10 @@ Runs one estimate (the middle or end estimate of one block) and saves every answ
     EstimateResult      all questions of one estimate
     run_estimate        intro screen → each question → its row is saved right away
     build_estimate_row  ItemResponse → one estimates.csv row
+    make_estimate_confidence_view / run_estimate_confidence
+                        the confidence rating that follows a completed estimate
+                        (called by task/block.py AFTER run_estimate, so the estimate's
+                        START–END window below is unchanged; config/confidence.py)
 
 One question, step by step (_run_question)
     1. show the stimulus and the question; nothing is highlighted yet
@@ -39,14 +43,18 @@ from psychopy import core, event
 
 from config import estimate as E
 from config import settings as S
+from config.confidence import CONFIDENCE_KEYS
 from config.strings import domain_name, t
 from hardware.events import (
     PHASE_INT, callonflip_estimate_question, callonflip_estimate_start, on_estimate_confirm, on_estimate_end,
     on_estimate_no_response,
 )
 from hardware.neon import NullNeonClient
+from recording.confidence_writers import append_confidence_row
 from recording.estimate_writers import append_estimate_row
 from recording.stimuli_loader import LEVELS, StimulusSet
+from task.confidence.run import ConfidenceResponse, ConfidenceSpec, build_confidence_row, run_confidence
+from task.confidence.view import ConfidenceView
 from task.estimate.items import (
     SYNERGY, EstimateItem, estimate_id, estimate_type_for_phase, build_estimate_items, is_correct, item_counter,
 )
@@ -70,6 +78,8 @@ class EstimateEnv:
     attrs     : original attribute values (decimals kept), the ground truth
     lj_handle : LabJack handle; None sends no TTL (hardware.labjack.send_trigger)
     neon      : NeonEventClient, or NullNeonClient (the default) to send no Neon events
+    confidence_source : key input for the confidence rating, built with config.confidence.CONFIDENCE_KEYS;
+                        None = the real keyboard, created when the rating starts
     """
     win:          Any
     global_clock: Any
@@ -82,6 +92,7 @@ class EstimateEnv:
     lj_handle:    Any = None
     neon:         Any = field(default_factory=NullNeonClient)
     counterbalance_group: Optional[str] = None   # 'A' | 'B' (task.schedule.counterbalance_group)
+    confidence_source: Any = None
 
 
 def make_estimate_env(win, global_clock, stim: StimulusSet, subject_id: str, subject_dir: Path,
@@ -94,7 +105,8 @@ def make_estimate_env(win, global_clock, stim: StimulusSet, subject_id: str, sub
     return EstimateEnv(win=win, global_clock=global_clock, source=KeySource(E.ESTIMATE_KEYS), stim=stim,
                         attrs=load_attributes(stim.synergy), subject_id=subject_id, subject_dir=subject_dir,
                         session_id=session_id, lj_handle=lj_handle, neon=neon,
-                        counterbalance_group=counterbalance_group)
+                        counterbalance_group=counterbalance_group,
+                        confidence_source=KeySource(CONFIDENCE_KEYS))
 
 
 @dataclass
@@ -353,3 +365,47 @@ def run_estimate(env: EstimateEnv, block_index: int, phase: str, checkpoint: str
 
     event.clearEvents()
     return result
+
+
+# ── confidence rating after the estimate ──────────────────────────────────────
+
+def make_estimate_confidence_view(win) -> ConfidenceView:
+    """The estimate's confidence screen: question, scale and key hints only (no animals, icons or answers).
+
+    Built before the estimate starts, so the rating appears right after the last answer.
+    """
+    H = int(win.size[1])
+    return ConfidenceView(win, question=t("confidence_question_estimate"), center=(0, -H * 0.02))
+
+
+def run_estimate_confidence(env: EstimateEnv, result: EstimateResult, block_index: int, phase: str,
+                            trial_after: int, presentation_pos: Optional[int] = None,
+                            view: Optional[ConfidenceView] = None) -> ConfidenceResponse:
+    """One overall confidence rating for a completed estimate, saved to confidence.csv.
+
+    Call only after run_estimate returned without an abort: its END event has gone out
+    already, so the rating is a segment of its own (estimate END → rating onset → confirm).
+    The estimate's own status is untouched; the returned rating has its own status
+    ('aborted' on Esc — the caller decides what to do next).
+    """
+    if view is None:
+        view = make_estimate_confidence_view(env.win)
+    source = env.confidence_source
+    if source is None:
+        from task.ranking.inputs import KeySource
+        source = env.confidence_source = KeySource(CONFIDENCE_KEYS)
+
+    n_complete = 0
+    for response in result.responses:
+        if response.status == COMPLETE:
+            n_complete += 1
+    spec = ConfidenceSpec(assessment='estimate', assessment_id=result.estimate_id, block_idx=block_index,
+                          phase=phase, phase_number=PHASE_INT[phase], checkpoint=result.checkpoint,
+                          presentation_pos=presentation_pos, trial_after=trial_after,
+                          estimate_type=result.estimate_type, n_items=len(result.items),
+                          n_items_complete=n_complete)
+
+    response = run_confidence(env.win, env.global_clock, source, view, spec, env.neon, env.lj_handle)
+    append_confidence_row(env.subject_dir, build_confidence_row(spec, response, env.subject_id, env.session_id,
+                                                                env.counterbalance_group))
+    return response
