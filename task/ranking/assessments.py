@@ -105,7 +105,8 @@ def make_ranking_env(win, global_clock, stim: StimulusSet, subject_id: str, subj
     if neon is None:
         neon = NullNeonClient()
     return RankingEnv(win=win, global_clock=global_clock, source=KeySource(), stim=stim,
-                      attrs=load_attributes(stim.synergy), subject_id=subject_id, subject_dir=subject_dir,
+                      attrs=load_attributes(stim.synergy, stim.competence_csv),
+                      subject_id=subject_id, subject_dir=subject_dir,
                       session_id=session_id, counterbalance_group=counterbalance_group,
                       lj_handle=lj_handle, neon=neon, confidence_source=KeySource(C.CONFIDENCE_KEYS))
 
@@ -170,13 +171,16 @@ def block_conditions(block_index: int) -> List[ProbeCondition]:
     return conditions
 
 
-def block_probes(block_index: int, conditions: Sequence[ProbeCondition]) -> List[Probe]:
+def block_probes(block_index: int, conditions: Sequence[ProbeCondition],
+                 domain: Optional[str] = None) -> List[Probe]:
     """이 블록의 probe 들을 conditions 의 순서대로 만듭니다 (위치 1, 2, ...).
 
     conditions : 제시 순서대로의 ProbeCondition 목록 (예: block_conditions(block_index))
-    도메인은 PERFORMANCE_RANKING_DOMAINS[block_index] — 원래 블록 번호로 찾으므로 제시 순서와 상관없습니다.
+    domain     : 순위 도메인. None 이면 PERFORMANCE_RANKING_DOMAINS[block_index] — 원래 블록 번호로
+                 찾으므로 제시 순서와 상관없습니다. (연습 세션만 직접 넘김)
     """
-    domain = ranking_domain(block_index)
+    if domain is None:
+        domain = ranking_domain(block_index)
     probes = []
     for position, condition in enumerate(conditions, start=1):
         probes.append(condition.for_domain(domain, position))
@@ -267,7 +271,7 @@ def change_display(env: RankingEnv, spec: RankingSpec, change: Change) -> tuple:
 
 def run_block_rankings(env: RankingEnv, block_index: int, presentation_pos: int,
                        conditions: Optional[Sequence[ProbeCondition]] = None,
-                       show_intro: bool = True) -> BlockRankings:
+                       show_intro: bool = True, domain: Optional[str] = None) -> BlockRankings:
     """블록 끝의 순위 평가 전체: 안내 → 공유 기준 순위 → probe 1 → 변화 취소 안내 → probe 2.
 
     block_index      : 원래 블록 번호. phase·도메인·가상 변화 조건과 그 순서는 이것으로 찾습니다.
@@ -275,6 +279,7 @@ def run_block_rankings(env: RankingEnv, block_index: int, presentation_pos: int,
     conditions       : 제시 순서대로의 가상 변화 조건 [probe 1, probe 2].
                        None 이면 실험용 조건 block_conditions(block_index) (테스트만 다른 값을 넘김)
     show_intro       : False 면 안내 화면을 건너뜀 (테스트). 시작 이벤트는 그때 기준 순위의 첫 flip 에 나감
+    domain           : 순위 도메인. None 이면 ranking_domain(block_index) (연습 세션만 직접 넘김)
     반환              : BlockRankings
     부작용            : 순위마다 즉시 파일에 저장합니다 (중간에 중단돼도 앞의 결과는 남음).
                        LabJack / Neon 이벤트를 보냅니다 (모듈 설명 참고).
@@ -291,7 +296,7 @@ def run_block_rankings(env: RankingEnv, block_index: int, presentation_pos: int,
         show_instructions(env.win, rt("rank_intro_performance", key=key_names()['select']),
                           advance_key=RANKING_KEYS['select'][0])
 
-    out = _run_rankings(env, block_index, presentation_pos, conditions)
+    out = _run_rankings(env, block_index, presentation_pos, conditions, domain)
 
     if out.aborted:
         outcome = ABORTED
@@ -302,13 +307,14 @@ def run_block_rankings(env: RankingEnv, block_index: int, presentation_pos: int,
 
 
 def _run_rankings(env: RankingEnv, block_index: int, presentation_pos: int,
-                  conditions: Optional[Sequence[ProbeCondition]]) -> BlockRankings:
+                  conditions: Optional[Sequence[ProbeCondition]], domain: Optional[str] = None) -> BlockRankings:
     """run_block_rankings 의 본체: 기준 순위 → probe 들. 안내 화면과 시작·끝 이벤트는 바깥에서."""
     phase = BLOCK_PHASES[block_index]
-    domain = ranking_domain(block_index)
+    if domain is None:
+        domain = ranking_domain(block_index)
     if conditions is None:
         conditions = block_conditions(block_index)
-    probes = block_probes(block_index, conditions)
+    probes = block_probes(block_index, conditions, domain)
 
     # 기준 순위 행에 실제로 실행할 probe 들을 대상까지 적어 둡니다, 예: 'synergy:A+B>synergy:B+D'
     labels = []

@@ -37,7 +37,7 @@ LabJack / Neon events (hardware/events.py, codes P1 / P2 from the ORIGINAL block
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Mapping, Optional
 
 from psychopy import core, event
 
@@ -104,7 +104,8 @@ def make_estimate_env(win, global_clock, stim: StimulusSet, subject_id: str, sub
     if neon is None:
         neon = NullNeonClient()
     return EstimateEnv(win=win, global_clock=global_clock, source=KeySource(E.ESTIMATE_KEYS), stim=stim,
-                        attrs=load_attributes(stim.synergy), subject_id=subject_id, subject_dir=subject_dir,
+                        attrs=load_attributes(stim.synergy, stim.competence_csv),
+                        subject_id=subject_id, subject_dir=subject_dir,
                         session_id=session_id, lj_handle=lj_handle, neon=neon,
                         counterbalance_group=counterbalance_group,
                         confidence_source=KeySource(CONFIDENCE_KEYS))
@@ -328,7 +329,8 @@ def build_estimate_row(env: EstimateEnv, block_index: int, phase: str, checkpoin
 # ── entry point ───────────────────────────────────────────────────────────────
 
 def run_estimate(env: EstimateEnv, block_index: int, phase: str, checkpoint: str, trial_after: int,
-                  show_intro: bool = True, presentation_pos: Optional[int] = None) -> EstimateResult:
+                  show_intro: bool = True, presentation_pos: Optional[int] = None,
+                  domain_map: Optional[Mapping[int, Mapping[str, str]]] = None) -> EstimateResult:
     """Run one estimate from the intro screen to the last question.
 
     block_index      : original block ID (picks the block's animals, labels the events)
@@ -339,6 +341,8 @@ def run_estimate(env: EstimateEnv, block_index: int, phase: str, checkpoint: str
     show_intro       : False skips the instruction screen (tests); the start event then
                        goes out on the first question's flip
     presentation_pos : this block's position for this participant (0-based), for the log
+    domain_map       : competence domains per block and role; None = config.estimate.COMPETENCE_ESTIMATE_MAP
+                       (the practice session passes its own)
 
     Side effect: each question's row is appended to estimates.csv as soon as the
     question ends, so earlier answers are kept even if the session stops.
@@ -348,9 +352,11 @@ def run_estimate(env: EstimateEnv, block_index: int, phase: str, checkpoint: str
     estimate_type = estimate_type_for_phase(phase)
     group = env.stim.animal_groups[block_index]
     this_id = estimate_id(block_index, checkpoint)
+    if domain_map is None:
+        domain_map = E.COMPETENCE_ESTIMATE_MAP
     # Seeded by subject and estimate: reproducible, and different at middle and end.
     items = build_estimate_items(estimate_type, block_index, env.stim, env.attrs, seed=f"{env.subject_id}|{this_id}",
-                                  domain_map=E.COMPETENCE_ESTIMATE_MAP)
+                                  domain_map=domain_map)
 
     phase_number = PHASE_INT[phase]
     view = EstimateView(env.win, group, S.DOMAINS)

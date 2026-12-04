@@ -32,6 +32,7 @@ class StimulusSet:
     synergy_color: Dict[float, str]                # synergy score → block fill colour
     scores:        Dict[Pair, Dict[str, float]]    # pair → {domain: score}
     score_ranges:  Dict[str, Tuple[float, float]]  # {domain: (min, max)}
+    competence_csv: Path = COMPETENCE_CSV          # source table; ground truth is re-read from it
 
     @property
     def max_trial_score(self) -> float:
@@ -97,8 +98,9 @@ def compute_scores(competence: Dict[str, Dict[str, float]],
     return scores
 
 
-def load_stimuli() -> StimulusSet:
-    comp_df = _read(COMPETENCE_CSV)
+def load_stimuli(competence_csv: Path = COMPETENCE_CSV, synergy_csv: Path = SYNERGY_CSV) -> StimulusSet:
+    """The task's stimulus tables; the practice session passes its own two tables."""
+    comp_df = _read(competence_csv)
     animals = comp_df['animal'].str.strip()
     codes   = comp_df['char_ani'].str.strip()
 
@@ -111,7 +113,7 @@ def load_stimuli() -> StimulusSet:
     n_groups = len(comp_df) // n_chars
     animal_groups = [list(animals.iloc[g * n_chars:(g + 1) * n_chars]) for g in range(n_groups)]
 
-    syn_df  = _read(SYNERGY_CSV)
+    syn_df  = _read(synergy_csv)
     synergy = {pair_key(r['char1'], r['char2']): float(r['synergy_score']) for _, r in syn_df.iterrows()}
 
     color_df = _read(SYNERGY_COLOR_CSV)
@@ -134,4 +136,5 @@ def load_stimuli() -> StimulusSet:
         synergy_color=synergy_color,
         scores=scores,
         score_ranges=score_ranges,
+        competence_csv=Path(competence_csv),
     )

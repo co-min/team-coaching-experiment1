@@ -150,8 +150,13 @@ def callonflip_forced_first_onset(win, neon, lj_handle, phase: int, trial_index:
 # ── Choice response ───────────────────────────────────────────────────────────
 
 def on_choice_lj(lj_handle, phase: int, slot: int, animal: str) -> None:
-    """Send LabJack animal-encoded choice trigger. Call immediately on key press."""
-    send_trigger(lj_handle, _CHOICE_BASE[(phase, slot)] + ANIMAL_IDX[animal])
+    """Send LabJack animal-encoded choice trigger. Call immediately on key press.
+
+    An animal without a code (the practice animals, not in ANIMAL_IDX) sends nothing.
+    """
+    code = choice_trigger_code(phase, slot, animal)
+    if code is not None:
+        send_trigger(lj_handle, code)
 
 
 def on_choice_neon(

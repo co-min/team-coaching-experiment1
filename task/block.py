@@ -97,8 +97,11 @@ def _score_and_feedback(env: BlockEnv, result, phase, domain, char_order,
 
 
 def run_block_estimate(env: BlockEnv, block_index: int, phase: str, checkpoint: str, trial_after: int,
-                        presentation_pos: Optional[int] = None) -> None:
+                        presentation_pos: Optional[int] = None, domain_map=None) -> None:
     """Middle / end attribute estimate (task/estimate), then its overall confidence rating.
+
+    domain_map: competence domains per block and role; None = config.estimate.COMPETENCE_ESTIMATE_MAP
+    (only the practice session passes its own).
 
     Answers go to data/sub-{id}/estimates.csv, the rating to confidence.csv
     (only when config.confidence.CONFIDENCE_ENABLED).
@@ -118,8 +121,12 @@ def run_block_estimate(env: BlockEnv, block_index: int, phase: str, checkpoint: 
         # Built now, so the rating follows the last answer without a gap.
         confidence_view = make_estimate_confidence_view(env.win)
 
+    # Passed only when given, so the experiment's call is unchanged.
+    overrides = {}
+    if domain_map is not None:
+        overrides['domain_map'] = domain_map
     result = run_estimate(estimate_env, block_index, phase, checkpoint, trial_after,
-                           presentation_pos=presentation_pos)
+                           presentation_pos=presentation_pos, **overrides)
     if result.aborted:
         env.win.close()
         core.quit()
@@ -133,10 +140,12 @@ def run_block_estimate(env: BlockEnv, block_index: int, phase: str, checkpoint: 
             core.quit()
 
 
-def run_block_ranking(env: BlockEnv, block_index: int, presentation_pos: int) -> None:
+def run_block_ranking(env: BlockEnv, block_index: int, presentation_pos: int,
+                      conditions=None, domain: Optional[str] = None) -> None:
     """End-of-block ranking (task/ranking): intro → shared baseline → probe 1 → reset → probe 2.
 
-    Domain, probe order and probe conditions come from the original block ID.
+    Domain, probe order and probe conditions come from the original block ID, unless
+    conditions (ProbeCondition list) / domain are given (only the practice session does).
     Results go to data/sub-{id}/rankings.csv, ranking_events.csv and rankings/*.json;
     LabJack / Neon events are sent through env.handle / env.neon_client.
     Esc ends the session, the same as Esc during the estimate.
@@ -145,7 +154,13 @@ def run_block_ranking(env: BlockEnv, block_index: int, presentation_pos: int) ->
                                    get_subject_dir(env.subject_id), env.session_id,
                                    lj_handle=env.handle, neon=env.neon_client,
                                    counterbalance_group=env.counterbalance_group)
-    result = run_block_rankings(ranking_env, block_index, presentation_pos)
+    # Passed only when given, so the experiment's call is unchanged.
+    overrides = {}
+    if conditions is not None:
+        overrides['conditions'] = conditions
+    if domain is not None:
+        overrides['domain'] = domain
+    result = run_block_rankings(ranking_env, block_index, presentation_pos, **overrides)
     if result.aborted:
         env.win.close()
         core.quit()
