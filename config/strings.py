@@ -15,10 +15,10 @@ def _lang() -> str:
 
 _STRINGS: dict[str, dict[str, str]] = {
     "inst_phase1": {
-        "ko": "[{block_num} / {total_blocks}]\n\n"
-              "이번 블록에서는 각 동물의 개인 실력이 보여요.\n"
+        "ko": "[라운드 {block_num} / {total_blocks}]\n\n"
+              "이번 라운드에서는 각 동물의 개인 실력이 보여요.\n"
               "팀워크는 숨겨져 있어요.\n"
-              "이번 블록의 총점을 최대한 높이는 것이 목표예요.{forced_note}\n\n"
+              "이번 라운드의 총점을 최대한 높여 보세요.{forced_note}\n\n"
               "[Space] 키를 눌러 시작",
         "en": "[{block_num} / {total_blocks}]\n\n"
               "In this block, you can see each character's individual skill.\n"
@@ -27,10 +27,10 @@ _STRINGS: dict[str, dict[str, str]] = {
               "Press [Space] to start",
     },
     "inst_phase2": {
-        "ko": "[{block_num} / {total_blocks} 블록]\n\n"
-              "이번 블록에서는 동물 사이의 팀워크가 보여요.\n"
+        "ko": "[라운드 {block_num} / {total_blocks}]\n\n"
+              "이번 라운드에서는 동물 사이의 팀워크가 보여요.\n"
               "개인 실력은 숨겨져 있어요.\n"
-              "이번 블록의 총점을 최대한 높이는 것이 목표예요.{forced_note}\n\n"
+              "이번 라운드의 총점을 최대한 높여 보세요.{forced_note}\n\n"
               "[Space] 키를 눌러 시작",
         "en": "[Block {block_num} / {total_blocks}]\n\n"
               "In this block, you can see the teamwork between characters.\n"
@@ -67,7 +67,7 @@ _STRINGS: dict[str, dict[str, str]] = {
         "ko": "{score}점이야.",
         "en": "{score} points.",
     },
-    "feedback_block_score":  {"ko": "블록 점수: {score}점", "en": "Block score: {score}"},
+    "feedback_block_score":  {"ko": "이번 라운드 점수: {score}점", "en": "Block score: {score}"},
 
     # ── attribute estimate (task/estimate) ───────────────────────────────────
     "estimate_intro_synergy": {

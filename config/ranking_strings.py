@@ -9,7 +9,7 @@ from config.strings import _lang
 _STRINGS: dict[str, dict[str, str]] = {
     # ── intro screens ────────────────────────────────────────────────────────
     "rank_intro_performance": {
-        "ko": "이번 블록의 팀 선택을 모두 마쳤어요.\n이제 예상 점수에 따라 팀의 순위를 매겨 주세요.\n\n[{key}] 키를 눌러 시작",
+        "ko": "이번 라운드의 팀 선택을 모두 마쳤어요.\n이제 예상 점수에 따라 팀의 순위를 매겨 주세요.\n\n[{key}] 키를 눌러 시작",
         "en": "You have completed all team selections in this block.\nNow rank the teams by their expected scores.\n\n"
               "Press [{key}] to start",
     },
