@@ -37,8 +37,8 @@ TRIAL_SCHEDULE_CSV = STIMULI_DIR / "trial_schedule.csv"
 N_TRIALS   = 3        # team-selection trials per practice block
 CHECKPOINT = 'end'    # one estimate, after the last trial (no middle estimate)
 
-# Screens advanced by the experimenter (same key as the experiment's break screen)
-EXPERIMENTER_KEY = 't'
+# Completion screen: shown this long, then the block ends on its own (no key needed)
+DONE_DURATION_S = 3.0
 
 
 @dataclass(frozen=True)

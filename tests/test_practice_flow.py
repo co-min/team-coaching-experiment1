@@ -5,10 +5,10 @@ Practice-session flow test: practice.main.main() with --block 0, --block 1 and -
 
 Everything runs as in the practice session: practice intro → 3 REAL team-selection
 trials with feedback → end estimate → confidence → ranking intro → baseline ranking
-→ confidence → one counterfactual probe → completion screen.
+→ confidence → one counterfactual probe → timed completion screen.
 Key presses are emulated: the trials pick the best partner for the forced animal
 (KeyScript from tests/test_trial_flow.py), the estimate / confidence / ranking screens
-read ScriptedSource scripts. Instruction screens show one frame; ITIs are skipped;
+read ScriptedSource scripts. Instruction and completion screens show one frame; ITIs are skipped;
 feedback is shortened.
 
 Checked: the saved files, their row counts and that every ground-truth value, level and
@@ -92,7 +92,7 @@ class TestPracticeFlow(unittest.TestCase):
         win = visual.Window(size=(1000, 700), fullscr=False, units='pix', color=S.BACKGROUND_COLOR,
                             colorSpace='hex', screen=0, winType='pyglet', allowGUI=True)
         keys = KeyScript(win)
-        log = {'texts': [], 'advance_keys': [], 'ttl_handles': [], 'feedback': []}
+        log = {'texts': [], 'advance_keys': [], 'done': [], 'ttl_handles': [], 'feedback': []}
         real_runners = dict(block_mod.TRIAL_RUNNERS)
 
         def scripted_runner(phase):
@@ -111,6 +111,10 @@ class TestPracticeFlow(unittest.TestCase):
         def one_frame_instructions(win, text, advance_key='space'):
             log['texts'].append(text)
             log['advance_keys'].append(advance_key)
+            win.flip()
+
+        def one_frame_message(win, text, duration=2.5):
+            log['done'].append((len(log['texts']), duration))   # after how many instruction screens
             win.flip()
 
         real_feedback = feedback.run_feedback
@@ -153,6 +157,7 @@ class TestPracticeFlow(unittest.TestCase):
             mock.patch.object(hw_events, 'send_trigger',
                               lambda handle, code, *a, **k: log['ttl_handles'].append(handle)),
             mock.patch.object(practice_run, 'show_instructions', one_frame_instructions),
+            mock.patch.object(practice_run, 'show_message', one_frame_message),
             mock.patch.object(estimate_run, 'show_instructions', one_frame_instructions),
             mock.patch.object(assessments, 'show_instructions', one_frame_instructions),
             mock.patch.dict(block_mod.TRIAL_RUNNERS, {p: scripted_runner(p) for p in real_runners}),
@@ -238,7 +243,7 @@ class TestPracticeFlow(unittest.TestCase):
             log = self._run(tmp, '0')
             self._check_block(self._subject_dir(tmp, 0), 0)
             self.assertFalse((tmp / 'practice' / 'data' / f'sub-{SUBJECT}' / 'block-01').exists())
-            self.assertEqual(log['advance_keys'][-1], P.EXPERIMENTER_KEY)       # completion screen last
+            self.assertEqual(log['done'], [(len(log['texts']), P.DONE_DURATION_S)])   # completion screen last
             self.assertIn('본 실험' if not S.MODE_ENG else 'main task', log['texts'][0])
             self.assertEqual(len(log['feedback']), 3)
             self.assertEqual(log['estimate_attrs'][0].competence['A']['repairing'], 8.0)   # practice table
@@ -259,8 +264,8 @@ class TestPracticeFlow(unittest.TestCase):
             log = self._run(tmp, 'all')
             self._check_block(self._subject_dir(tmp, 0), 0)
             self._check_block(self._subject_dir(tmp, 1), 1)
-            done = [i for i, key in enumerate(log['advance_keys']) if key == P.EXPERIMENTER_KEY]
-            self.assertEqual(len(done), 2)                         # one completion screen per block
+            self.assertEqual(len(log['done']), 2)                  # one completion screen per block
+            self.assertEqual(log['done'][-1][0], len(log['texts']))   # the last screen of the run
             self.assertEqual(len(log['feedback']), 6)
 
 

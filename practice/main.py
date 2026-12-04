@@ -7,13 +7,13 @@ Team-managing task — standalone practice session, started by practice_main.py 
     add --subject 001 to skip the subject dialog
 
 Each block: intro → 3 team-selection trials with feedback → estimate → confidence
-→ performance ranking → confidence → one counterfactual probe → completion screen.
-The program then closes the window and exits; it never starts another block on its
+→ performance ranking → confidence → one counterfactual probe → completion screen
+(shown for a few seconds). The program then closes the window and exits by itself; it never starts another block on its
 own (except with --block all) or the main experiment.
 
 Practice-specific animals, tables, schedule and outputs all live in practice/.
 LabJack and Neon are never connected. Language, window, timing, keys and
-first-choice mode are the experiment's (config/settings.py).
+first-choice mode are the experiment's (config/settings.py). Esc quits on any screen.
 
 Output, one new session folder per block run (never overwritten):
     practice/data/sub-{id}/block-{NN}/ses-{NNN}/sub-{id}/

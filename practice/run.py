@@ -7,10 +7,10 @@ the experiment's own block functions (task/block.py):
     practice intro → trials 1–3 with feedback (run_block_trials)
     → end estimate → confidence (run_block_estimate)
     → ranking intro → performance ranking → confidence → one counterfactual probe (run_block_ranking)
-    → completion screen (advanced by the experimenter)
+    → completion screen (DONE_DURATION_S, then the block ends on its own)
 
 No accuracy criterion: every response is accepted and the block always runs to the end.
-Esc ends the session exactly as in the experiment (the answers given so far are saved).
+Esc ends the session on any screen, as in the experiment (the answers given so far are saved).
 
 Each block run writes into its own new session folder (new_session_dir): every writer
 that goes through recording.writers.get_subject_dir is pointed there.
@@ -37,7 +37,7 @@ from task.block import BlockEnv, run_block_estimate, run_block_ranking, run_bloc
 from task.forced_first import BLOCK_TYPE, schedule_version
 from task.ranking.assessments import ProbeCondition
 from task.ranking.items import role_map
-from task.screens.instructions import get_subject_info, show_instructions
+from task.screens.instructions import get_subject_info, show_instructions, show_message
 from task.session import create_window
 from task.visuals import VisualObjectFactory
 
@@ -64,7 +64,7 @@ def run_practice_block(env: BlockEnv, block: P.PracticeBlock, schedule: list) ->
     run_block_ranking(env, block.block_index, block.block_index,
                       conditions=probe_conditions(block), domain=block.ranking_domain)
 
-    show_instructions(env.win, practice_done(block.number), advance_key=P.EXPERIMENTER_KEY)
+    show_message(env.win, practice_done(block.number), duration=P.DONE_DURATION_S)
 
 
 # ── output ────────────────────────────────────────────────────────────────────
