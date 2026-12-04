@@ -106,18 +106,33 @@ class RankingView:
         W, H = (int(v) for v in win.size)
         self.W, self.H = W, H
         self._keys = key_names(key_map)
+        self._text_height = max(int(H * 0.026 * R.TEXT_SCALE), 16)
 
-        self._compute_layout(n_items, mode)
-        self._create_stimuli(win, animals, domain, prompt, change)
+        # 안내 문장을 먼저 만들어, 실제 줄 수(높이)에 맞춰 아래 배치를 정합니다.
+        self.prompt = visual.TextStim(win, text=prompt, font=S.FONT, height=int(self._text_height * 1.15),
+                                      color='white', pos=(0, H * 0.5 - H * 0.145), wrapWidth=W * 0.85,
+                                      alignText='center', anchorVert='top', units='pix', bold=True)
+        prompt_bottom = self.prompt.pos[1] - self.prompt.boundingBox[1]
+
+        self._compute_layout(n_items, mode, prompt_bottom)
+        self._create_stimuli(win, animals, domain, change)
 
     # ── 배치 계산 ────────────────────────────────────────────────────────────
 
-    def _compute_layout(self, n_items: int, mode: str) -> None:
-        """줄 위치, 카드·이미지 크기, 두 열의 x 위치를 계산해 self 에 저장합니다."""
+    def _compute_layout(self, n_items: int, mode: str, prompt_bottom: float) -> None:
+        """줄 위치, 카드·이미지 크기, 두 열의 x 위치를 계산해 self 에 저장합니다.
+
+        prompt_bottom : 안내 문장의 아래 끝 y. 문장이 길면 열 제목과 줄들을 그만큼 아래로 내립니다.
+        """
         W, H = self.W, self.H
 
-        # 줄들이 들어갈 세로 구간 (위쪽은 도메인 아이콘·안내 문장, 아래쪽은 키 안내 자리를 비워 둠)
-        top = H * 0.5 - H * 0.34
+        # 열 제목 y: 기본 위치, 단 안내 문장과 겹치지 않게
+        max_card_h = H * 0.085 + 14
+        self._header_y = min(H * 0.5 - H * 0.34 + max_card_h / 2 + H * 0.035,
+                             prompt_bottom - H * 0.015 - self._text_height / 2)
+
+        # 줄들이 들어갈 세로 구간 (위쪽은 열 제목, 아래쪽은 키 안내 자리를 비워 둠)
+        top = self._header_y - H * 0.035 - max_card_h / 2
         bottom = -H * 0.5 + H * 0.15
         self._top = top
 
@@ -143,12 +158,12 @@ class RankingView:
 
     # ── 자극 생성 ────────────────────────────────────────────────────────────
 
-    def _create_stimuli(self, win, animals: Sequence[str], domain: Optional[str], prompt: str,
+    def _create_stimuli(self, win, animals: Sequence[str], domain: Optional[str],
                         change: Optional[ChangeDisplay]) -> None:
         """화면에 쓰는 PsychoPy 자극을 한 번만 만들어 둡니다 (매 프레임 만들면 느림)."""
         W, H = self.W, self.H
-        header_y = self._top + self.card_h / 2 + H * 0.035
-        text_height = max(int(H * 0.026 * R.TEXT_SCALE), 16)
+        header_y = self._header_y
+        text_height = self._text_height
 
         # 카드 그리기용: 동물 이미지, 팀의 '+' 표시, 카드 배경, 카드 테두리
         self.images = {}
@@ -162,31 +177,31 @@ class RankingView:
         self.outline = visual.Rect(win, width=self.card_w + 10, height=self.card_h + 10, units='pix',
                                    fillColor=None, lineColor=R.SLOT_COLOR, lineWidth=2)
 
-        # 위쪽: 도메인 아이콘, 안내 문장, 열 제목
+        # 위쪽: 도메인 아이콘, 열 제목 (안내 문장은 __init__ 에서 만듦)
         self.domain_img = None
         if domain:
             self.domain_img = _domain_image_stim(win, domain)
-        self.prompt = visual.TextStim(win, text=prompt, font=S.FONT, height=int(text_height * 1.15), color='white',
-                                      pos=(0, H * 0.5 - H * 0.185), wrapWidth=W * 0.70, alignText='center',
-                                      units='pix', bold=True)
         self.header_rank = visual.TextStim(win, text=rt("rank_header_ranking"), font=S.FONT, height=text_height,
                                            color=R.DIM_TEXT_COLOR, pos=(self.rank_x, header_y), units='pix')
         self.header_opt = visual.TextStim(win, text=rt("rank_header_options"), font=S.FONT, height=text_height,
                                           color=R.DIM_TEXT_COLOR, pos=(self.option_x, header_y), units='pix')
 
-        # 왼쪽: "1위", "2위" ... 순위 표시와 "가장 높음 / 가장 낮음" 설명
-        label_x = self.rank_x - self.card_w / 2 - H * 0.06
+        # 왼쪽: "1위", "2위" ... 순위 표시와 "가장 높음 / 가장 낮음" 설명.
+        # 오른쪽 끝을 카드 왼쪽 테두리 바깥에 맞춰, 설명이 길어도 카드와 겹치지 않게 합니다.
+        label_x = self.rank_x - self.card_w / 2 - 5 - H * 0.02
         self.rank_labels = []
         for row, y in enumerate(self.row_y):
             self.rank_labels.append(visual.TextStim(win, text=rt("rank_label", n=row + 1), font=S.FONT,
                                                     height=int(text_height * 1.1), color='white', pos=(label_x, y),
-                                                    units='pix', bold=True))
+                                                    anchorHoriz='right', alignText='right', units='pix', bold=True))
         caption_height = max(int(text_height * 0.75), 12)
         self.captions = [
             visual.TextStim(win, text=rt("rank_top_caption"), font=S.FONT, height=caption_height,
-                            color=R.DIM_TEXT_COLOR, pos=(label_x, self.row_y[0] - text_height * 1.1), units='pix'),
+                            color=R.DIM_TEXT_COLOR, pos=(label_x, self.row_y[0] - text_height * 1.1),
+                            anchorHoriz='right', alignText='right', units='pix'),
             visual.TextStim(win, text=rt("rank_bottom_caption"), font=S.FONT, height=caption_height,
-                            color=R.DIM_TEXT_COLOR, pos=(label_x, self.row_y[-1] - text_height * 1.1), units='pix'),
+                            color=R.DIM_TEXT_COLOR, pos=(label_x, self.row_y[-1] - text_height * 1.1),
+                            anchorHoriz='right', alignText='right', units='pix'),
         ]
 
         # 아래쪽: 키 안내 (글자는 그릴 때마다 상태에 맞게 바꿈)
@@ -197,10 +212,11 @@ class RankingView:
         self.status = visual.TextStim(win, text='', font=S.FONT, height=int(text_height * 1.2),
                                       color=R.CONFIRMED_COLOR, pos=(self.option_x, 0), units='pix', bold=True)
 
-        # revised 화면 오른쪽의 가상 변화 패널
+        # revised 화면 오른쪽의 가상 변화 패널 (줄들의 세로 가운데에 맞춤 → 안내 문장과 떨어짐)
         self.change_panel = None
         if change:
-            self.change_panel = ChangePanel(win, change, center=(self.option_x, H * 0.02), scale=0.9)
+            rows_mid_y = (self.row_y[0] + self.row_y[-1]) / 2
+            self.change_panel = ChangePanel(win, change, center=(self.option_x, rows_mid_y + H * 0.03), scale=0.9)
 
     # ── 그리기 기본 도구 ──────────────────────────────────────────────────────
 
