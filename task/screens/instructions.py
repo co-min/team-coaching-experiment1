@@ -23,13 +23,17 @@ def get_subject_info() -> dict:
 
 
 def show_instructions(win, text: str, advance_key: str = "space") -> None:
+    """Show text until advance_key; Esc quits, as on every other screen."""
     event.clearEvents()
     visual.TextStim(
         win, text=text, font=S.FONT, pos=(0, 0), height=42,
         color="white", wrapWidth=1400, bold=True,
     ).draw()
     win.flip()
-    event.waitKeys(keyList=[advance_key])
+    keys = event.waitKeys(keyList=[advance_key, "escape"])
+    if "escape" in keys:
+        win.close()
+        core.quit()
     event.clearEvents()
 
 
