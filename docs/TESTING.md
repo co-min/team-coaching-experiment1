@@ -27,7 +27,7 @@ python -m unittest tests.test_ranking -v       # 하나만
 | `test_counterbalance.py` | 블록 순서 A/B 카운터밸런스 규칙 | 없음 |
 | `test_forced_first_schedule.py` | forced-first CSV 균형·도메인 순서·동물 그룹 | 없음 |
 | `test_estimate.py` | estimate 문항·정답·저장 | 열림 |
-| `test_confidence.py` | 확신도: 문구·키(숫자·숫자패드), estimate END → 확신도 순서, 기준 순위 뒤·probe 1 앞, onset TTL·Neon·onset_global·rt 시계가 같은 flip, Esc / 시간 초과 / skipped 행, 이전 키 무시 | 열림 |
+| `test_confidence.py` | 확신도: 문구·키(←/→ 이동, 양 끝에서 멈춤), estimate END → 확신도 순서, 기준 순위 뒤·probe 1 앞, onset TTL·Neon·onset_global·rt 시계가 같은 flip, Esc / 시간 초과 / skipped 행, 이전 키 무시 | 열림 |
 | `test_ranking.py` | ranking / probe 조건·저장, ranking LabJack 코드·Neon 이벤트 | 열림 |
 | `test_trial_flow.py` | Phase 1/2 trial을 가짜 키 입력으로 실제 실행, LabJack 코드·Neon 이벤트 확인 (~1분) | 열림 |
 | `test_experiment_flow.py` | `main.main()` 세션 전체를 A·B 그룹으로 실행: 블록 순서, estimate → 확신도 → ranking → 다음 블록, rankings.csv, confidence.csv 18행, LabJack·Neon 순서 (~1분) | 열림 |
@@ -69,7 +69,7 @@ python -m tools.preview_estimate --blocks 1 --checkpoints middle,end
 python -m tools.preview_estimate --blocks 0 --checkpoints end --with-ranking
 python -m tools.preview_estimate --eng --fullscr
 ```
-키: ← LOW, ↓ MEDIUM, → HIGH, Space 확정, Esc 중단. 각 estimate 뒤 확신도: 1–4(숫자패드도 가능), Space 확정.
+키: ← LOW, ↓ MEDIUM, → HIGH, Space 확정, Esc 중단. 각 estimate 뒤 확신도: ← / → 로 1–4 중 이동(첫 입력은 ←=2, →=3), Space 확정.
 저장: `data/preview/sub-{id}/{session}/estimates.csv`, `confidence.csv` — 끝나면 정답과 함께 출력.
 
 ### ranking

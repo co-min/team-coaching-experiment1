@@ -14,7 +14,7 @@ task/ranking/assessments.py (after the baseline ranking, before probe 1).
 
 One rating, step by step (same as one estimate question)
     1. the scale appears; nothing is highlighted
-    2. 1–4 highlights a point (can be changed any number of times)
+    2. ← / → moves the highlight (the first press lands on 2 or 3: CONFIDENCE_START)
     3. Space confirms the highlighted point (ignored while nothing is highlighted)
     4. the confirmed point stays on screen for CONFIRM_FEEDBACK_S
     5. the caller saves the row and moves on
@@ -86,7 +86,7 @@ class ConfidenceResponse:
     status            : 'complete', 'timeout', 'aborted' (Esc) or 'skipped' (not shown)
     response          : confirmed point '1' … '4' (None unless complete)
     response_rt       : rt of the confirm key press (None unless complete)
-    first_press_rt    : rt of the first 1–4 press (None if none was pressed)
+    first_press_rt    : rt of the first ← / → press (None if none was pressed)
     selection_history : every highlight in order, e.g. ['2@1.2034', '3@1.8521']
     onset_global      : session-clock time the rating appeared
     end_rt            : rt at which the rating ended (confirm, timeout or Esc)
@@ -157,11 +157,11 @@ def run_confidence(win, global_clock, source, view, spec: ConfidenceSpec, neon, 
                 event.clearEvents()
                 return ended(ABORTED, end_rt=press.rt)
 
-            if press.action in view.levels:
-                selected = press.action
+            if press.action in ('left', 'right'):
+                selected = _move(view.levels, selected, press.action)
                 if first_press_rt is None:
                     first_press_rt = press.rt
-                history.append(f"{press.action}@{press.rt:.4f}")
+                history.append(f"{selected}@{press.rt:.4f}")
 
             elif press.action == 'confirm' and selected is not None:
                 # Events first, so they are as close to the key press as possible.
@@ -183,6 +183,14 @@ def run_confidence(win, global_clock, source, view, spec: ConfidenceSpec, neon, 
         draw()
         timer_bar.draw(source.time())
         win.flip()
+
+
+def _move(levels, selected: Optional[str], direction: str) -> str:
+    """The point highlighted after one ← / → press (stays at the end of the scale)."""
+    if selected is None:
+        return C.CONFIDENCE_START[direction]
+    index = levels.index(selected) + (1 if direction == 'right' else -1)
+    return levels[min(max(index, 0), len(levels) - 1)]
 
 
 def _show_confirmed(win, draw: Callable[[bool], None]) -> None:

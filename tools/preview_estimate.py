@@ -19,7 +19,7 @@ Usage (from the project root)
     python -m tools.preview_estimate --eng --fullscr
 
 Keys: ← LOW, ↓ MEDIUM, → HIGH, Space confirm, Esc abort (config/estimate.py ESTIMATE_KEYS);
-confidence: 1–4 (or numpad), Space confirm (config/confidence.py CONFIDENCE_KEYS).
+confidence: ← / → moves the highlight, Space confirm (config/confidence.py CONFIDENCE_KEYS).
 Output: data/preview/sub-{id}/{session}/estimates.csv, confidence.csv (+ rankings.csv with --with-ranking).
 After the run, the saved rows are printed with their true values (never shown on screen).
 """

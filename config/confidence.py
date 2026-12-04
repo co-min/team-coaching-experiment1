@@ -21,7 +21,7 @@ from config.estimate import CONFIRM_RING_GAP, CONFIRM_RING_WIDTH, DIM_TEXT_COLOR
 CONFIDENCE_ENABLED = True
 
 # ─── Scale ───────────────────────────────────────────────────────────────────
-# Four points, 1 (left) → 4 (right). The value is the action name in CONFIDENCE_KEYS;
+# Four points, 1 (left) → 4 (right), chosen with the arrow keys (CONFIDENCE_KEYS);
 # the label code goes to confidence.csv (response_label), the text to the screen
 # (config/strings.py "confidence_level_{n}").
 CONFIDENCE_LEVELS = ('1', '2', '3', '4')
@@ -29,18 +29,18 @@ CONFIDENCE_LABELS = {'1': 'not_at_all', '2': 'slightly', '3': 'moderately', '4':
 
 # ─── Input ───────────────────────────────────────────────────────────────────
 # Read through task.ranking.inputs.KeySource (precise RTs).
-#   '1' … '4' : highlight that point (number row or numpad; can be changed freely before confirming)
-#   confirm   : accepted only once a point is highlighted
-#   quit      : abort the session (the rating is saved with status 'aborted')
-# Numpad names are PsychoPy's ('num_1' …, with Num Lock on). Remove them to accept the number row only.
+#   left / right : move the highlight one point (stops at 1 and 4; can be moved freely before confirming)
+#   confirm      : accepted only once a point is highlighted
+#   quit         : abort the session (the rating is saved with status 'aborted')
 CONFIDENCE_KEYS = {
-    '1':       ['1', 'num_1'],
-    '2':       ['2', 'num_2'],
-    '3':       ['3', 'num_3'],
-    '4':       ['4', 'num_4'],
+    'left':    ['left'],
+    'right':   ['right'],
     'confirm': ['space'],
     'quit':    ['escape'],
 }
+# The first arrow press (nothing highlighted yet) lands on the middle point on that side,
+# so neither end of the scale is the starting point.
+CONFIDENCE_START = {'left': '2', 'right': '3'}
 
 # ─── Timing ──────────────────────────────────────────────────────────────────
 CONFIDENCE_MAX_TIME = None   # seconds per rating; None = no deadline. A timeout is saved and the task goes on.

@@ -46,7 +46,7 @@ def _script(*keys, t0=0.8, dt=0.8):
 
 
 ESTIMATE_ANSWER = _script('down', 'space')
-CONFIDENCE_ANSWER = _script('3', 'space')
+CONFIDENCE_ANSWER = _script('right', 'space')         # → highlights 3
 CONTINUE = _script('space')
 # baseline: place top-to-bottom, submit / probe 1: move the 2nd team to the top / probe 2: submit unchanged
 RANKING_SCRIPTS = [_script(*(['space'] * 6), 'return'), CONTINUE,

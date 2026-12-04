@@ -11,7 +11,7 @@ Two placements, same buttons:
           How confident are you in your estimates overall?
           [ 1 ]        [ 2 ]        [ 3 ]        [ 4 ]
         Not at all   Slightly    Moderately      Very
-              Choose with 1–4   ·   [Space] Confirm
+              Choose with ←/→   ·   [Space] Confirm
 
     ranking (question=None: the ranking screen's prompt line carries the question;
              the scale sits in the right column, the confirmed ranking stays on the left)
@@ -20,7 +20,7 @@ Two placements, same buttons:
         Your ranking
      #1 [ card ]          [1] [2] [3] [4]
      ...                  labels
-              Choose with 1–4   ·   [Space] Confirm
+              Choose with ←/→   ·   [Space] Confirm
 """
 
 from typing import Optional, Sequence
@@ -74,7 +74,7 @@ class ConfidenceView:
             self.confirm_rings[level] = visual.Rect(win, width=button_w + ring_offset, height=button_h + ring_offset,
                                                     pos=(x, center_y), units='pix', fillColor=None,
                                                     lineColor=C.OUTLINE_COLOR, lineWidth=C.CONFIRM_RING_WIDTH)
-            self.numbers[level] = visual.TextStim(win, text=keys[level], font=S.FONT, height=int(button_h * 0.5),
+            self.numbers[level] = visual.TextStim(win, text=level, font=S.FONT, height=int(button_h * 0.5),
                                                   color=C.NUMBER_COLOR, pos=(x, center_y), units='pix', bold=True)
             self.labels[level] = visual.TextStim(win, text=t(f"confidence_level_{level}"), font=S.FONT,
                                                  height=label_height, color=C.LABEL_COLOR,
@@ -86,7 +86,7 @@ class ConfidenceView:
         hint_y = -H * 0.5 + H * 0.055
         hint_height = int(text_height * 0.85)
         self.choose_hint = visual.TextStim(
-            win, text=t("confidence_hint_choose", first=keys[self.levels[0]], last=keys[self.levels[-1]]),
+            win, text=t("confidence_hint_choose", left=keys['left'], right=keys['right']),
             font=S.FONT, height=hint_height, color=C.DIM_TEXT_COLOR, pos=(-W * 0.12, hint_y), units='pix')
         self.confirm_hint = visual.TextStim(win, text=t("confidence_hint_confirm", confirm=keys['confirm']),
                                             font=S.FONT, height=hint_height, color=C.DIM_TEXT_COLOR,

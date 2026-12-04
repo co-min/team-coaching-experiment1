@@ -115,7 +115,7 @@ _STRINGS: dict[str, dict[str, str]] = {
     "confidence_level_2": {"ko": "약간 확신이 있다", "en": "Slightly confident"},
     "confidence_level_3": {"ko": "어느 정도 확신이 있다", "en": "Moderately confident"},
     "confidence_level_4": {"ko": "매우 확신이 있다", "en": "Very confident"},
-    "confidence_hint_choose":  {"ko": "{first}–{last} 키로 고르세요", "en": "Choose with {first}–{last}"},
+    "confidence_hint_choose":  {"ko": "{left}/{right} 키로 고르세요", "en": "Choose with {left}/{right}"},
     "confidence_hint_confirm": {"ko": "[{confirm}] 확정", "en": "[{confirm}] Confirm"},
 }
 

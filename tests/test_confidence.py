@@ -63,10 +63,8 @@ PROBES = [CONTINUE, _script('return'), CONTINUE, CONTINUE, _script('return')]   
 class TestConfig(unittest.TestCase):
     def test_keys(self):
         actions = action_map(C.CONFIDENCE_KEYS)
-        for level in C.CONFIDENCE_LEVELS:
-            self.assertEqual(actions[level], level)
-            self.assertEqual(actions[f'num_{level}'], level)             # numpad
-        self.assertEqual((actions['space'], actions['escape']), ('confirm', 'quit'))
+        self.assertEqual(actions, {'left': 'left', 'right': 'right', 'space': 'confirm', 'escape': 'quit'})
+        self.assertEqual(C.CONFIDENCE_START, {'left': '2', 'right': '3'})
         self.assertEqual(C.CONFIDENCE_LEVELS, ('1', '2', '3', '4'))
         self.assertEqual(set(C.CONFIDENCE_LABELS), set(C.CONFIDENCE_LEVELS))
 
@@ -229,11 +227,11 @@ class TestNoCarryOver(unittest.TestCase):
         source = KeySource(C.CONFIDENCE_KEYS, keyboard=keyboard)
         keyboard.press('space')                  # e.g. still pressing during the estimate / ranking
         source.start(win)
-        keyboard.press('3')                      # after start, before the rating is on screen
+        keyboard.press('right')                  # after start, before the rating is on screen
         win.flip()                               # the rating's first flip
         self.assertEqual(source.poll(), [])
-        keyboard.press('2')
-        self.assertEqual([(p.key, p.action) for p in source.poll()], [('2', '2')])
+        keyboard.press('left')
+        self.assertEqual([(p.key, p.action) for p in source.poll()], [('left', 'left')])
 
 
 # ── with a window ─────────────────────────────────────────────────────────────
@@ -335,7 +333,7 @@ class TestEstimateConfidenceScreen(ScreenBase):
         return result, confidence, source
 
     def test_end_then_rating_with_no_gap(self):
-        result, confidence, source = self.run_both(_script('space', 'left', 'return', '2', '3', 'space'))
+        result, confidence, source = self.run_both(_script('space', 'down', 'return', 'left', 'right', 'space'))
         self.assertFalse(result.aborted)
         self.assertEqual(confidence.status, 'complete')
         self.assertEqual(self.codes(), [151] + [161, 171] * 6 + [181, 153, 155])
@@ -358,7 +356,7 @@ class TestEstimateConfidenceScreen(ScreenBase):
                          (f'b{SYNERGY_BLOCK}_middle_confidence', 'estimate', f'b{SYNERGY_BLOCK}_middle', 'middle',
                           '1', '7', '1', 'A'))
         self.assertEqual((row['estimate_type'], row['n_items'], row['n_items_complete']), ('synergy', '6', '6'))
-        # space before choosing, ← and Enter are ignored; 2 → 3 then confirm
+        # space before choosing, ↓ and Enter are ignored; ← lands on 2, → moves to 3, then confirm
         self.assertEqual((row['status'], row['response'], row['response_label']), ('complete', '3', 'moderately'))
         self.assertEqual((row['n_presses'], row['selection_history'], row['first_press_rt']),
                          ('2', '2@0.2500;3@0.3000', '0.25'))
@@ -373,7 +371,7 @@ class TestEstimateConfidenceScreen(ScreenBase):
     def test_only_question_scale_and_hints_are_drawn(self):
         texts, images = set(), []
         real_text_draw, real_image_draw = visual.TextStim.draw, visual.ImageStim.draw
-        source = self.confidence_source(_script('4', 'space'))
+        source = self.confidence_source(_script('right', 'space'))
         env = self.estimate_env([], source)
         result = SimpleNamespace(estimate_id='b0_end', checkpoint='end', estimate_type='synergy', items=[1] * 6,
                                  responses=[])
@@ -390,18 +388,26 @@ class TestEstimateConfidenceScreen(ScreenBase):
              mock.patch.object(visual.ImageStim, 'draw', image_draw):
             run_estimate_confidence(env, result, 0, 'phase_1', 15)
         self.assertEqual(images, [])                                  # no animals, no domain icon
-        expected = {t('confidence_question_estimate'), t('confidence_hint_choose', first='1', last='4'),
+        expected = {t('confidence_question_estimate'), t('confidence_hint_choose', left='←', right='→'),
                     t('confidence_hint_confirm', confirm='Space')}
         expected |= set(C.CONFIDENCE_LEVELS)
         expected |= {t(f'confidence_level_{level}') for level in C.CONFIDENCE_LEVELS}
         self.assertEqual(texts, expected)
 
-    def test_numpad(self):
-        self.run_both(_script('num_4', 'space'))
-        self.assertEqual(self.rows()[0]['response'], '4')
+    def test_arrows_stop_at_the_ends(self):
+        self.run_both(_script('right', 'right', 'right', 'right', 'space'))
+        row = self.rows()[0]
+        self.assertEqual((row['response'], row['n_presses']), ('4', '4'))
+        self.assertEqual([h.split('@')[0] for h in row['selection_history'].split(';')], ['3', '4', '4', '4'])
+
+    def test_first_left_lands_on_2_and_stops_at_1(self):
+        self.run_both(_script('left', 'left', 'left', 'space'))
+        row = self.rows()[0]
+        self.assertEqual(row['response'], '1')
+        self.assertEqual([h.split('@')[0] for h in row['selection_history'].split(';')], ['2', '1', '1'])
 
     def test_esc_in_the_rating_has_its_own_status(self):
-        result, confidence, _ = self.run_both(_script('1', 'escape'))
+        result, confidence, _ = self.run_both(_script('right', 'escape'))
         self.assertFalse(result.aborted)                              # the estimate itself completed
         self.assertTrue(confidence.aborted)
         self.assertEqual(self.codes()[-2:], [181, 153])                # END, onset, no confirm
@@ -409,7 +415,7 @@ class TestEstimateConfidenceScreen(ScreenBase):
         self.assertTrue(self.neon.names()[-1].endswith('_CONFIDENCE_ABORTED'))
         row, = self.rows()
         self.assertEqual((row['status'], row['response'], row['selection_history'], row['confirm_global']),
-                         ('aborted', '', '1@0.1000', ''))
+                         ('aborted', '', '3@0.1000', ''))
         self.assertEqual({r['status'] for r in self.rows('estimates.csv')}, {'complete'})
 
     def test_timeout(self):
@@ -423,7 +429,7 @@ class TestEstimateConfidenceScreen(ScreenBase):
 
     def test_timed_out_items_still_get_a_rating(self):
         with mock.patch.object(E, 'ESTIMATE_MAX_TIME', 0.2):
-            self.run_both(_script('2', 'space'), answers=[[]] + [_script('down', 'space')] * 5)
+            self.run_both(_script('left', 'space'), answers=[[]] + [_script('down', 'space')] * 5)
         row, = self.rows()
         self.assertEqual((row['status'], row['n_items'], row['n_items_complete']), ('complete', '6', '5'))
 
@@ -447,7 +453,7 @@ class TestRankingConfidenceScreen(ScreenBase):
             return real_draw(view, ranking)
 
         with mock.patch.object(RankingView, 'draw_confirmed_ranking', recording_draw):
-            out = self.run_rankings(BASELINE_KEYS, *PROBES, confidence=[_script('4', 'space')],
+            out = self.run_rankings(BASELINE_KEYS, *PROBES, confidence=[_script('right', 'right', 'space')],
                                     on_start=lambda: saved_at_onset.append(self.rows('rankings.csv')))
         self.assertFalse(out.aborted)
         self.assertEqual(out.confidence.status, 'complete')
@@ -493,7 +499,7 @@ class TestRankingConfidenceScreen(ScreenBase):
 
     def test_baseline_timeout_leaves_a_skipped_row(self):
         with mock.patch.object(R, 'RANKING_MAX_TIME', 0.3):
-            out = self.run_rankings(_script('space'), confidence=[_script('1', 'space')])
+            out = self.run_rankings(_script('space'), confidence=[_script('left', 'space')])
         self.assertEqual((out.baseline.status, out.confidence), ('timeout', None))
         self.assertEqual(self.codes(), [11, 13, 31])                   # no rating screen
         self.assertEqual(self.conf_source.clock_flips, [])
