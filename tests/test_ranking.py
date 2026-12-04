@@ -1201,7 +1201,12 @@ class TestRankingEventsScreen(ScreenBase):
         return [code for code, _, _ in self.ttl]
 
     def test_flip_alignment_with_intro(self):
-        with mock.patch.object(R, 'CONFIRM_FEEDBACK_S', 0.2):     # the confirm must not wait for this
+        def ten_frame_feedback(win, draw):                         # the confirm must not wait for this
+            for _ in range(10):                                    # fixed frames: independent of the refresh rate
+                draw(True)
+                win.flip()
+
+        with mock.patch.object(flow, '_show_confirmation_feedback', ten_frame_feedback):
             out = self.run_rankings(0, BASELINE_KEYS, CONTINUE, _script('return'), CONTINUE, CONTINUE,
                                     _script('return'), show_intro=True)
         self.assertFalse(out.aborted)
@@ -1211,9 +1216,9 @@ class TestRankingEventsScreen(ScreenBase):
         self.assertTrue(baseline_onset[2])
         self.assertGreater(baseline_onset[1], start[1])
         self.assertFalse(confirm[2])
-        # the confirm goes out at the key press, before the CONFIRM_FEEDBACK_S frames that follow it
+        # the confirm goes out at the key press, before the 10 feedback frames that follow it
         next_onset = self.ttl[3]
-        self.assertGreater(next_onset[1] - confirm[1], 5)
+        self.assertGreaterEqual(next_onset[1] - confirm[1], 10)
         for code, _, in_flip in self.ttl:
             self.assertEqual(in_flip, code not in (23, 31), code)
 

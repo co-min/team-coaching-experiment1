@@ -7,13 +7,13 @@ Team-managing task — standalone practice session, started by practice_main.py 
     add --subject 001 to skip the subject dialog
 
 Each block: intro → 3 team-selection trials with feedback → estimate → confidence
-→ performance ranking → confidence → one counterfactual probe → completion screen
-(shown for a few seconds). The program then closes the window and exits by itself; it never starts another block on its
+→ performance ranking → confidence → one counterfactual probe → completion screen.
+The program then closes the window and exits; it never starts another block on its
 own (except with --block all) or the main experiment.
 
 Practice-specific animals, tables, schedule and outputs all live in practice/.
 LabJack and Neon are never connected. Language, window, timing, keys and
-first-choice mode are the experiment's (config/settings.py). Esc quits on any screen.
+first-choice mode are the experiment's (config/settings.py).
 
 Output, one new session folder per block run (never overwritten):
     practice/data/sub-{id}/block-{NN}/ses-{NNN}/sub-{id}/
@@ -34,7 +34,7 @@ from practice.setting import PRACTICE_BLOCKS
 
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(prog="python practice_main.py", description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--block", required=True, choices=["0", "1", "all"], help="practice block to run")
     ap.add_argument("--subject", help="subject ID (default: ask with the experiment's subject dialog)")
     return ap.parse_args(argv)
