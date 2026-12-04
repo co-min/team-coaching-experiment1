@@ -230,14 +230,28 @@ def _question_texts(item: EstimateItem, items: List[EstimateItem], position: int
     }
 
 
-def _show_intro(win, estimate_type: str, checkpoint: str, domain: str = "") -> None:
-    """Instruction screen before the first question. Advances with the confirm key.
+def intro_text(estimate_type: str, checkpoint: str, items: List[EstimateItem]) -> str:
+    """Text of the instruction screen before the first question.
 
-    domain: display name filled into the competence intro; the synergy intro ignores it.
+    A competence intro names the domain only when every question asks about that one
+    domain; with several domains (COMPETENCE_ESTIMATE_MAP) it names none, since each
+    question shows its own domain at the top. The synergy intro has no domain.
     """
+    key = f"estimate_intro_{estimate_type}"
+    domain = ""
+    if estimate_type != SYNERGY:
+        domains = {item.domain for item in items}
+        if len(domains) == 1:
+            domain = domain_name(domains.pop())
+        else:
+            key = "estimate_intro_competence_mixed"
     keys = key_names(E.ESTIMATE_KEYS)
-    text = t(f"estimate_intro_{estimate_type}", checkpoint=t(f"estimate_checkpoint_{checkpoint}"), domain=domain,
+    return t(key, checkpoint=t(f"estimate_checkpoint_{checkpoint}"), domain=domain,
              low=keys['low'], mid=keys['mid'], high=keys['high'], confirm=keys['confirm'])
+
+
+def _show_intro(win, text: str) -> None:
+    """Instruction screen before the first question. Advances with the confirm key."""
     show_instructions(win, text, advance_key=E.ESTIMATE_KEYS['confirm'][0])
 
 
@@ -344,8 +358,7 @@ def run_estimate(env: EstimateEnv, block_index: int, phase: str, checkpoint: str
     # Start event on the next flip: the intro screen, or the first question without an intro.
     callonflip_estimate_start(env.win, env.neon, env.lj_handle, phase_number, block_index, checkpoint)
     if show_intro:
-        domain = domain_name(items[0].domain) if estimate_type != SYNERGY else ""
-        _show_intro(env.win, estimate_type, checkpoint, domain)
+        _show_intro(env.win, intro_text(estimate_type, checkpoint, items))
 
     result = EstimateResult(estimate_id=this_id, estimate_type=estimate_type, checkpoint=checkpoint,
                              items=items)

@@ -82,6 +82,16 @@ _STRINGS: dict[str, dict[str, str]] = {
         "en": "{checkpoint}\n\nBased on your experience,\nestimate each character's individual skill in {domain}.\n\n"
               "{low} Low    {mid} Medium    {high} High\nThen press [{confirm}] to confirm.\n\nPress [{confirm}] to start",
     },
+    # Competence estimate whose questions ask about more than one domain (the intro names none;
+    # each question shows its own domain at the top).
+    "estimate_intro_competence_mixed": {
+        "ko": "{checkpoint}\n\n지금까지의 경험을 바탕으로\n각 문항의 상단에 표시된 미션에서\n"
+              "해당 동물의 개인 실력이 어느 정도인지 추정해 주세요.\n\n"
+              "{low} 낮음    {mid} 보통    {high} 높음\n고른 뒤 [{confirm}] 키로 확정해요.\n\n[{confirm}] 키를 눌러 시작",
+        "en": "{checkpoint}\n\nBased on your experience,\nestimate each character's individual skill\n"
+              "in the mission shown at the top of each question.\n\n"
+              "{low} Low    {mid} Medium    {high} High\nThen press [{confirm}] to confirm.\n\nPress [{confirm}] to start",
+    },
     "estimate_checkpoint_middle": {"ko": "중간 평가", "en": "Middle-block estimate"},
     "estimate_checkpoint_end":    {"ko": "마지막 평가", "en": "End-of-block estimate"},
     "estimate_title_synergy":     {"ko": "팀워크 평가", "en": "TEAMWORK ESTIMATE"},

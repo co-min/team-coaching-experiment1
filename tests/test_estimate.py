@@ -35,7 +35,8 @@ from task.estimate.items import (
     estimate_type_for_phase, build_estimate_items, checkpoint_after_trial, competence_domains, competence_items,
     is_correct, item_counter, ordered_items, synergy_items,
 )
-from task.estimate.run import EstimateEnv, run_estimate
+from config.strings import domain_name, t
+from task.estimate.run import EstimateEnv, intro_text, run_estimate
 from task.block import BlockEnv, run_block_trials
 from task.forced_first import attach_forced_first
 from task.ranking.inputs import ScriptedSource
@@ -232,6 +233,39 @@ class TestCompetenceCounterbalance(unittest.TestCase):
                     self.assertEqual({item.animal_id: item.domain for item in items}, self.MAP[block], (group, block))
                     self.assertEqual({item.animals[0] for item in items}, set(STIM.animal_groups[block]))
             self.assertEqual(sorted(shown), COMPETENCE_BLOCKS, group)
+
+
+class TestIntroText(unittest.TestCase):
+    """The competence intro names a domain only when every question asks about it."""
+
+    def _competence_items(self, domain_by_role):
+        group = STIM.animal_groups[COMPETENCE_BLOCK]
+        return competence_items(group, STIM, ATTRS, domain_by_role)
+
+    def test_mixed_domains_name_no_domain(self):
+        for block in COMPETENCE_BLOCKS:
+            items = self._competence_items(E.COMPETENCE_ESTIMATE_MAP[block])
+            for eng in (False, True):
+                with self.subTest(block=block, eng=eng), mock.patch.object(S, 'MODE_ENG', eng):
+                    text = intro_text('competence', 'end', items)
+                    self.assertIn(t("estimate_checkpoint_end"), text)
+                    for domain in S.DOMAINS:
+                        self.assertNotIn(domain_name(domain), text)
+                    self.assertIn("미션" if not eng else "mission", text)
+
+    def test_single_domain_is_named(self):
+        items = self._competence_items({role: 'tennis' for role in 'ABCD'})
+        for eng in (False, True):
+            with self.subTest(eng=eng), mock.patch.object(S, 'MODE_ENG', eng):
+                text = intro_text('competence', 'middle', items)
+                self.assertIn(domain_name('tennis'), text)
+                self.assertNotIn(domain_name('cooking'), text)
+
+    def test_synergy_intro_unchanged(self):
+        items = synergy_items(STIM.animal_groups[SYNERGY_BLOCK], STIM, ATTRS)
+        self.assertEqual(intro_text('synergy', 'end', items),
+                         t("estimate_intro_synergy", checkpoint=t("estimate_checkpoint_end"), domain="",
+                           low='←', mid='↓', high='→', confirm='Space'))
 
 
 class TestOrder(unittest.TestCase):
