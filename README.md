@@ -15,6 +15,20 @@ python -m tools.preview_ending    # preview the leaderboard screen
 python -m tools.preview_estimate # preview the synergy / competence estimate (no trials, no hardware)
 ```
 
+### Practice session (separate from the experiment)
+
+```bash
+python practice_main.py --block 0     # competence visible / synergy hidden, then exits
+python practice_main.py --block 1     # synergy visible / competence hidden, then exits
+python practice_main.py --block all   # both, with a completion screen after each
+```
+
+Three trials per block → estimate → confidence → performance ranking → confidence →
+one counterfactual probe → completion screen (`t` to continue). Its own 8 animals
+(`practice/img`), tables and schedule (`practice/stimuli`, `practice/setting.py`);
+no LabJack / Neon; output only under `practice/data/sub-{id}/block-{NN}/ses-{NNN}/sub-{id}/`
+(a new session folder every run). It never starts the experiment.
+
 ## What to edit
 
 | I want to change…                                   | File                     |

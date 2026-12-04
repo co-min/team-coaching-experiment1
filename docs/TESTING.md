@@ -9,6 +9,7 @@
 | 블록 하나 실제 플레이 | `python -m tools.test_single_block --block 0` | 직접 | 블록 1개 |
 | 화면 하나만 미리보기 | `python -m tools.preview_*` | 직접 | 짧음 |
 | 세션 전체 (6블록) | `python main.py` | 직접 | 실험 전체 |
+| 연습 세션 | `python practice_main.py --block 0` (`1`, `all`) | 직접 | 블록당 3 trial |
 
 > 6블록 세션 전체(A·B 두 그룹)는 `tests/test_experiment_flow.py`가 키 입력 없이 끝까지 돌린다.
 > 단, 학습 trial은 가짜(무응답)이고 estimate·ranking 화면은 실제 화면이다.
@@ -31,6 +32,8 @@ python -m unittest tests.test_ranking -v       # 하나만
 | `test_ranking.py` | ranking / probe 조건·저장, ranking LabJack 코드·Neon 이벤트 | 열림 |
 | `test_trial_flow.py` | Phase 1/2 trial을 가짜 키 입력으로 실제 실행, LabJack 코드·Neon 이벤트 확인 (~1분) | 열림 |
 | `test_experiment_flow.py` | `main.main()` 세션 전체를 A·B 그룹으로 실행: 블록 순서, estimate → 확신도 → ranking → 다음 블록, rankings.csv, confidence.csv 18행, LabJack·Neon 순서 (~1분) | 열림 |
+| `test_practice.py` | 연습 세션: 동물 세트·표·레벨, 3-trial 스케줄, 기준 순위·probe 변화, estimate 정답, 세션 폴더 번호, 공유 모듈 기본값 그대로 | 없음 |
+| `test_practice_flow.py` | `practice.main.main()`을 `--block 0` / `1`(재실행 → ses-002) / `all`로 실행: 실제 trial·피드백, 저장 파일·행 수, 정답이 연습 표에서 나오는지, 출력이 `practice/data` 안에만 있는지, LabJack·Neon 미사용 (~1분) | 열림 |
 
 - `test_trial_flow`는 `send_trigger`를 기록기로 바꾸고 Neon은 `FakeNeon`을 쓰므로 하드웨어로는 아무것도 나가지 않는다.
 - 창이 뜨는 테스트 중에는 마우스/키보드를 건드리지 않는다.

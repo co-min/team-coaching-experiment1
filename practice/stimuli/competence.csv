@@ -1,0 +1,9 @@
+id,char_ani,animal,img_file,cooking,repairing,tennis
+1,A,practice_bear,practice_bear.png,2.0,8.0,5.0
+2,B,practice_fox,practice_fox.png,5.0,2.0,8.0
+3,C,practice_rabbit,practice_rabbit.png,8.0,5.0,2.0
+4,D,practice_cat,practice_cat.png,2.5,5.5,7.5
+5,A,practice_siba,practice_siba.png,2.0,8.0,5.0
+6,B,practice_panda,practice_panda.png,5.0,2.0,8.0
+7,C,practice_penguin,practice_penguin.png,8.0,5.0,2.0
+8,D,practice_dog,practice_dog.png,2.5,5.5,7.5

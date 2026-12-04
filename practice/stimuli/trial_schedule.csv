@@ -1,0 +1,7 @@
+practice_block,trial,domain,forced_first,char_order
+0,0,tennis,practice_cat,practice_fox|practice_rabbit|practice_cat|practice_bear
+0,1,repairing,practice_rabbit,practice_cat|practice_bear|practice_fox|practice_rabbit
+0,2,cooking,practice_fox,practice_fox|practice_cat|practice_bear|practice_rabbit
+1,0,cooking,practice_siba,practice_penguin|practice_siba|practice_dog|practice_panda
+1,1,tennis,practice_panda,practice_dog|practice_penguin|practice_panda|practice_siba
+1,2,repairing,practice_dog,practice_siba|practice_panda|practice_penguin|practice_dog
