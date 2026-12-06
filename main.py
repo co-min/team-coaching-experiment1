@@ -87,9 +87,7 @@ def run_block(env: BlockEnv, block_id: int, presentation_pos: int, n_blocks: int
     show_instructions(env.win, instruction.format(block_num=block_number, total_blocks=n_blocks,
                                                   forced_note=forced_note))
 
-    cumulative['phase'] = 0
-    for d in S.DOMAINS:
-        cumulative[d] = 0
+    cumulative['block'] = 0
 
     # Trials 1–7 → middle estimate + confidence → trials 8–15 → end estimate + confidence (run_block_trials)
     run_block_trials(env, block_id, phase, schedule, cumulative, presentation_pos=presentation_pos)
@@ -132,7 +130,7 @@ def main() -> None:
         schedule_version=schedule_version, session_id=ctx.session_id,
         counterbalance_group=ctx.counterbalance_group,
     )
-    cumulative = {'total': 0, 'phase': 0, **{d: 0 for d in S.DOMAINS}}
+    cumulative = {'total': 0, 'block': 0}
 
     try:
         on_task_start(ctx.neon_client, ctx.handle)

@@ -53,7 +53,7 @@ def probe_conditions(block: P.PracticeBlock) -> list:
 def run_practice_block(env: BlockEnv, block: P.PracticeBlock, schedule: list) -> None:
     show_instructions(env.win, practice_intro(block.phase, block.number))
 
-    cumulative = {'total': 0, 'phase': 0, **{d: 0 for d in S.DOMAINS}}
+    cumulative = {'total': 0, 'block': 0}
     # 3 trials: the experiment's estimate checkpoints (after 7 and 15) never fire here.
     run_block_trials(env, block.block_index, block.phase, schedule, cumulative,
                      presentation_pos=block.block_index)

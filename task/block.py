@@ -69,21 +69,20 @@ def _persist_trial(subject_id, record, rows, save_dir):
 
 def _score_and_feedback(env: BlockEnv, result, phase, domain, char_order,
                         cumulative, trial_index, frame_log) -> float:
-    """Update cumulative scores and show feedback. Returns the trial score (0 if no response)."""
+    """Add the trial score to the running totals and show feedback. Returns the trial score (0 if no response)."""
     if not result:
         return 0
 
     score = env.stim.scores.get(pair_key(result['choice1'], result['choice2']), {}).get(domain, 0)
     cumulative['total'] += score
-    cumulative['phase'] += score
-    cumulative[domain]  += score
+    cumulative['block'] += score
 
     # Char codes (A–D) repeat across animal groups, so resolve within this trial's animals only.
     code_to_animal = {env.stim.char_code[a]: a for a in char_order}
     run_feedback(
         env.win, score, domain,
         score_ranges=env.stim.score_ranges,
-        block_score=cumulative['phase'],
+        block_score=cumulative['block'],
         handle=env.handle,
         phase=PHASE_INT[phase],
         trial_index=trial_index,
@@ -178,7 +177,8 @@ def run_block_trials(env: BlockEnv, block_index: int, phase: str,
     presentation_pos : this block's position for this subject (0-based), for the log
     block_schedule : list of {'domain': str, 'char_order': list[str]
                               [, 'forced_first': str]}  (see task/forced_first.py)
-    cumulative     : {'total', 'phase', <domain>...} running scores (mutated)
+    cumulative     : running scores (mutated): 'total' = whole session (shown on the
+                     ending screen), 'block' = this block (feedback screen; main.run_block resets it)
     File I/O is offloaded to a background thread during the following ITI.
     After the trials listed in config.estimate.ESTIMATE_CHECKPOINTS (7 and the
     last one) the attribute estimate runs before the next ITI; the end estimate

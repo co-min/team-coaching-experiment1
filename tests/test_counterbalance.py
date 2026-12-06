@@ -149,7 +149,7 @@ class TestSessionInPresentationOrder(unittest.TestCase):
         env = BlockEnv(win=SimpleNamespace(size=(1000, 700)), global_clock=core.Clock(),
                        factory=SimpleNamespace(get_slot_info=lambda: {'slot_coords': {}, 'animal_size_px': 100}),
                        stim=STIM, subject_id='cb', handle='LJ', neon_client=neon, counterbalance_group=group)
-        cumulative = {'total': 0, 'phase': 0, **{d: 0 for d in S.DOMAINS}}
+        cumulative = {'total': 0, 'block': 0}
         with mock.patch.object(writers, 'DATA_DIR', Path(tmp)), \
              mock.patch.dict(block_mod.TRIAL_RUNNERS, {'phase_1': fake_trial, 'phase_2': fake_trial}), \
              mock.patch.object(block_mod, 'make_estimate_env',

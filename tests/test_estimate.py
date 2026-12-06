@@ -330,7 +330,7 @@ class TestBlockFlowOrder(unittest.TestCase):
         env = BlockEnv(win=SimpleNamespace(size=(1000, 700)), global_clock=core.Clock(),
                        factory=SimpleNamespace(get_slot_info=lambda: {'slot_coords': {}, 'animal_size_px': 100}),
                        stim=STIM, subject_id='flow', handle=None, neon_client=SimpleNamespace())
-        cumulative = {'total': 0, 'phase': 0, **{d: 0 for d in S.DOMAINS}}
+        cumulative = {'total': 0, 'block': 0}
         phase = S.BLOCK_PHASES[block_index]
         with mock.patch.object(writers, 'DATA_DIR', Path(tmp)), \
              mock.patch.dict(block_mod.TRIAL_RUNNERS, {phase: fake_trial}), \

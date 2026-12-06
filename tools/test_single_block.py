@@ -244,7 +244,7 @@ def main() -> None:
     env = BlockEnv(win=win, global_clock=global_clock, factory=factory, stim=stim,
                    subject_id=args.subject, handle=handle, neon_client=neon_client,
                    schedule_version=schedule_version, session_id=session_id)
-    cumulative = {'total': 0, 'phase': 0, **{d: 0 for d in S.DOMAINS}}
+    cumulative = {'total': 0, 'block': 0}
 
     try:
         on_task_start(neon_client, handle)

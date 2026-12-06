@@ -116,12 +116,13 @@ def _row_stims(
 def run_ending(
     win: visual.Window,
     subject_id: str,
-    cumulative_score: float,
+    total_score: float,
     max_trial_score: float,
     elapsed_seconds: float = 0.0,
 ) -> None:
     """Show top-4 leaderboard by accuracy and highlight current subject's rank.
 
+    total_score     : sum of every trial score this session (shown only; the ranking uses accuracy).
     max_trial_score : the single-trial score that counts as a "perfect" trial.
     """
     entries = _load_all_accuracies(DATA_DIR, max_trial_score)
@@ -186,7 +187,7 @@ def run_ending(
             win,
             text=t("ending_stats",
                    accuracy=f"{my_acc * 100:.1f}%",
-                   score=int(cumulative_score),
+                   score=int(total_score),
                    elapsed=_fmt_elapsed(elapsed_seconds)),
             pos=(0, stats_y),
             color=_GRAY, height=28, font=FONT,

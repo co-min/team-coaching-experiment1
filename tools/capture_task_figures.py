@@ -293,7 +293,7 @@ def main() -> None:
             env = BlockEnv(win=win, global_clock=core.Clock(), factory=factory, stim=stim,
                            subject_id=SUBJECT_ID, handle=None, neon_client=NullNeonClient(),
                            session_id='figures', counterbalance_group='A')
-            cumulative = {'total': 0, 'phase': 0, **{d: 0 for d in S.DOMAINS}}
+            cumulative = {'total': 0, 'block': 0}
             for presentation_pos in (0, 1):
                 block_id = order[presentation_pos]
                 phase = S.BLOCK_PHASES[block_id]

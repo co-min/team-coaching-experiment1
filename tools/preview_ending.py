@@ -5,7 +5,7 @@ Usage (from the project root)
 -----------------------------
     python -m tools.preview_ending                   # subject 000, score 750, 20분 30초
     python -m tools.preview_ending 002               # subject 변경
-    python -m tools.preview_ending 002 980 600       # subject / cumulative_score / elapsed_seconds
+    python -m tools.preview_ending 002 980 600       # subject / total_score / elapsed_seconds
 
 Press [Space] to close, [Esc] to quit immediately.
 """
@@ -28,11 +28,11 @@ def _make_window() -> visual.Window:
 if __name__ == "__main__":
     args = sys.argv[1:]
     subject_id       = args[0]         if len(args) > 0 else "000"
-    cumulative_score = float(args[1])  if len(args) > 1 else 750.0
+    total_score      = float(args[1])  if len(args) > 1 else 750.0
     elapsed_seconds  = float(args[2])  if len(args) > 2 else 1230.0
 
     win = _make_window()
-    run_ending(win, subject_id, cumulative_score,
+    run_ending(win, subject_id, total_score,
                max_trial_score=load_stimuli().max_trial_score,
                elapsed_seconds=elapsed_seconds)
     win.close()

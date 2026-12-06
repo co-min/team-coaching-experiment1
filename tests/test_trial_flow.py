@@ -216,7 +216,7 @@ class TestBlockIntegration(TrialFlowBase):
         env = BlockEnv(win=self.win, global_clock=core.Clock(), factory=self.factory, stim=self.stim,
                        subject_id=f'test_{mode}', handle=None, neon_client=self.neon,
                        schedule_version='test-version' if mode == 'forced' else None)
-        cumulative = {'total': 0, 'phase': 0, **{d: 0 for d in S.DOMAINS}}
+        cumulative = {'total': 0, 'block': 0}
         with mock.patch.object(writers, 'DATA_DIR', Path(tmp)), \
              mock.patch.object(block_mod, 'make_frame_log', make), \
              mock.patch.object(S, 'FIRST_CHOICE_MODE', mode):
