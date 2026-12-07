@@ -246,9 +246,9 @@ def _extras(cap: Capture, win, stim, tmp: Path) -> None:
 
     cap.plan, cap.count = [('ending', 30, ['space'])], {}
     with mock.patch.object(ending_mod, '_load_all_accuracies', lambda *a: [dict(e) for e in _LEADERBOARD]), \
-         mock.patch.object(ending_mod, '_accuracy_from_csv', lambda *a: 0.71):
+         mock.patch.object(ending_mod, '_accuracy_of', lambda *a: 0.71):
         cap.context, cap.enabled = 'ending', True
-        ending_mod.run_ending(win, SUBJECT_ID, 4260, max_trial_score=stim.max_trial_score, elapsed_seconds=1830)
+        ending_mod.run_ending(win, SUBJECT_ID, 4260, stim, elapsed_seconds=1830)
         cap.enabled = False
 
 

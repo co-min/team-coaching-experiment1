@@ -32,7 +32,6 @@ if __name__ == "__main__":
     elapsed_seconds  = float(args[2])  if len(args) > 2 else 1230.0
 
     win = _make_window()
-    run_ending(win, subject_id, total_score,
-               max_trial_score=load_stimuli().max_trial_score,
+    run_ending(win, subject_id, total_score, load_stimuli(),
                elapsed_seconds=elapsed_seconds)
     win.close()

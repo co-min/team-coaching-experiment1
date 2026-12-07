@@ -27,6 +27,7 @@ from hardware.labjack import (
     TRIG_P1_CHOICE_ONSET, TRIG_P2_CHOICE_ONSET,
 )
 from recording.frame_logger import make_frame_log
+from recording.scoring import row_optimal_score
 from recording.stimuli_loader import load_stimuli, pair_key
 from task.block import BlockEnv, run_block_trials
 from task.forced_first import attach_forced_first
@@ -247,6 +248,12 @@ class TestBlockIntegration(TrialFlowBase):
             # scoring unchanged: same pair-score lookup as free mode
             expected = self.stim.scores[pair_key(row['choice1_code'], row['choice2_code'])][row['domain']]
             self.assertEqual(float(row['feedback_score']), expected)
+            # optimal = best pair that contains the forced animal, from the same score table
+            team_codes = [self.stim.char_code[row[f'layout_{s}']] for s in ARROWS]
+            optimal = max(self.stim.scores[pair_key(row['forced_first_code'], c)][row['domain']]
+                          for c in team_codes if c != row['forced_first_code'])
+            self.assertEqual(float(row['optimal_feedback_score']), optimal)
+            self.assertEqual(float(row['optimal_feedback_score']), row_optimal_score(self.stim, row))
         self.assertEqual(forced_cum['total'], sum(float(r['feedback_score']) for r in forced_rows))
 
         for row in free_rows:
@@ -256,9 +263,12 @@ class TestBlockIntegration(TrialFlowBase):
             self.assertNotEqual(row['rt_choice1'], '')
             expected = self.stim.scores[pair_key(row['choice1_code'], row['choice2_code'])][row['domain']]
             self.assertEqual(float(row['feedback_score']), expected)
+            # free mode: best of all six pairs
+            self.assertEqual(float(row['optimal_feedback_score']), row_optimal_score(self.stim, row))
 
         # original columns still first, in the original order
-        self.assertEqual(list(forced_rows[0])[:len(writers._TRIAL_FIELDS) - 7], writers._TRIAL_FIELDS[:-7])
+        self.assertEqual(list(forced_rows[0])[:len(writers._TRIAL_FIELDS) - 8], writers._TRIAL_FIELDS[:-8])
+        self.assertEqual(list(forced_rows[0])[-1], 'optimal_feedback_score')
 
 
 if __name__ == '__main__':

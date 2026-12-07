@@ -161,7 +161,7 @@ class TestWholeSession(unittest.TestCase):
                               lj_handle=lj_handle, neon=neon,
                               confidence_source=ScriptedSource([CONFIDENCE_ANSWER], key_map=C.CONFIDENCE_KEYS))
 
-        def fake_ending(win, subject_id, total, **kwargs):
+        def fake_ending(win, subject_id, total, stim, **kwargs):
             log['ending'] = (subject_id, total)
 
         ctx = SimpleNamespace(subject_id=subject_id, session_id='S', win=win, handle=None, neon_client=neon,

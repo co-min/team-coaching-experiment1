@@ -135,8 +135,7 @@ def main() -> None:
     try:
         on_task_start(ctx.neon_client, ctx.handle)
         run_blocks(env, block_schedules, cumulative)
-        run_ending(win, ctx.subject_id, cumulative['total'],
-                    max_trial_score=stim.max_trial_score,
+        run_ending(win, ctx.subject_id, cumulative['total'], stim,
                     elapsed_seconds=global_clock.getTime())
     finally:
         ctx.neon_client.close(S.NEON_SHUTDOWN_FLUSH_TIMEOUT_S)

@@ -34,11 +34,6 @@ class StimulusSet:
     score_ranges:  Dict[str, Tuple[float, float]]  # {domain: (min, max)}
     competence_csv: Path = COMPETENCE_CSV          # source table; ground truth is re-read from it
 
-    @property
-    def max_trial_score(self) -> float:
-        """Best possible single-trial score across all domains (a "perfect" trial)."""
-        return max(hi for _, hi in self.score_ranges.values())
-
     def competence_level(self, score: float) -> str:
         """Competence value → 'low' (≤3) / 'mid' (≤6) / 'high'. The border-colour cut-offs.
 

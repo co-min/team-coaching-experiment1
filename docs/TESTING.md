@@ -27,6 +27,7 @@ python -m unittest tests.test_ranking -v       # 하나만
 |---|---|---|
 | `test_counterbalance.py` | 블록 순서 A/B 카운터밸런스 규칙 | 없음 |
 | `test_forced_first_schedule.py` | forced-first CSV 균형·도메인 순서·동물 그룹 | 없음 |
+| `test_scoring.py` | trial별 최적 점수(forced first 반영), 달성률, 순위표에 들어가는 세션(완료·호환 pilot 포함, 미완료·다른 점수표 제외), `optimal_feedback_score` 열 유무와 무관하게 같은 계산 | 없음 |
 | `test_estimate.py` | estimate 문항·정답·저장 | 열림 |
 | `test_confidence.py` | 확신도: 문구·키(←/→ 이동, 양 끝에서 멈춤), estimate END → 확신도 순서, 기준 순위 뒤·probe 1 앞, onset TTL·Neon·onset_global·rt 시계가 같은 flip, Esc / 시간 초과 / skipped 행, 이전 키 무시 | 열림 |
 | `test_ranking.py` | ranking / probe 조건·저장, ranking LabJack 코드·Neon 이벤트 | 열림 |

@@ -135,8 +135,12 @@ def build_trial_record(
     schedule_version: Optional[str] = None,
     presentation_pos: Optional[int] = None,
     counterbalance_group: Optional[str] = None,
+    optimal_feedback_score: Optional[float] = None,
 ) -> Dict[str, Any]:
     """Build and return the trial metadata dict (does not write to disk).
+
+    optimal_feedback_score is the best score reachable on this trial
+    (recording.scoring.optimal_score); written even when there was no response.
 
     block_i is the original block ID ("block" column); presentation_pos is the
     block's position for this subject (0-based), counterbalance_group 'A' / 'B'.
@@ -186,6 +190,7 @@ def build_trial_record(
         "schedule_version":    schedule_version,
         "presentation_pos":    presentation_pos,
         "counterbalance_group": counterbalance_group,
+        "optimal_feedback_score": optimal_feedback_score,
     }
 
 
@@ -244,6 +249,8 @@ _TRIAL_FIELDS = [
     "forced_first_onset", "second_choice_onset", "selected_team", "schedule_version",
     # counterbalancing additions (appended for the same reason; "block" stays the original ID)
     "presentation_pos", "counterbalance_group",
+    # scoring addition (appended; older files lack it and are scored the same way, recording/scoring.py)
+    "optimal_feedback_score",
 ]
 
 _FRAME_FIELDS = [

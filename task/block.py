@@ -21,7 +21,8 @@ from psychopy import core
 from config import confidence as C
 from hardware.events import on_block_start, PHASE_INT
 from recording.frame_logger import make_frame_log, get_rows
-from recording.stimuli_loader import StimulusSet, pair_key
+from recording.scoring import optimal_score, trial_score
+from recording.stimuli_loader import StimulusSet
 from recording.summary import save_experiment_summary
 from recording.writers import (
     build_trial_record, build_trial_save_dir, save_trial_metadata,
@@ -73,7 +74,7 @@ def _score_and_feedback(env: BlockEnv, result, phase, domain, char_order,
     if not result:
         return 0
 
-    score = env.stim.scores.get(pair_key(result['choice1'], result['choice2']), {}).get(domain, 0)
+    score = trial_score(env.stim, result['choice1'], result['choice2'], domain)
     cumulative['total'] += score
     cumulative['block'] += score
 
@@ -211,12 +212,17 @@ def run_block_trials(env: BlockEnv, block_index: int, phase: str,
             env, result, phase, domain, char_order, cumulative,
             trial_index, frame_log,
         )
+        # Logged for analysis / validation only; the leaderboard recomputes it (recording/scoring.py).
+        optimal = optimal_score(
+            env.stim, domain, [env.stim.char_code[a] for a in char_order],
+            env.stim.char_code[forced_first] if forced_first is not None else None,
+        )
 
         record = build_trial_record(
             subject_id=env.subject_id, block_i=block_index, phase=phase, domain=domain,
             trial_id=trial_index, stim_pair_id=stim_pair_id,
             char_order=char_order, char_code=env.stim.char_code,
-            result=result, feedback_score=fb_score,
+            result=result, feedback_score=fb_score, optimal_feedback_score=optimal,
             elapsed_time=env.global_clock.getTime(),
             session_id=getattr(env.neon_client, 'session_id', None),
             neon_recording_id=getattr(env.neon_client, 'recording_id', None),

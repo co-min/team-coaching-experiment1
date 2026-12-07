@@ -1,17 +1,24 @@
 """
-Ending screen — leaderboard ranked by perfect-score rate.
+Ending screen — leaderboard ranked by achievement rate.
 
-정답률 = (feedback_score == max_trial_score 인 trial 수) / responded_trials
+정답률 = (feedback_score == 그 trial의 최적 점수 인 trial 수) / responded_trials
+최적 점수 = domain, 그 trial의 동물 4마리, forced first 동물로 점수표에서 다시 계산 (recording/scoring.py).
+
+Every subject — the current one and every complete, compatible earlier session,
+with or without the optimal_feedback_score column — goes through the same
+recording.scoring functions.
 """
 
-import csv
 from pathlib import Path
 
 from psychopy import event, visual
 
+from config import settings as S
 from config.paths import DATA_DIR
 from config.settings import FONT
 from config.strings import t
+from recording.scoring import achievement_rate, load_leaderboard, read_trials
+from recording.stimuli_loader import StimulusSet
 from task.screens.instructions import check_escape
 
 # ── colours ───────────────────────────────────────────────────────────────────
@@ -37,33 +44,19 @@ _HEADER_Y   = 230
 
 # ── score helpers ─────────────────────────────────────────────────────────────
 
-def _accuracy_from_csv(trials_csv: Path, max_score: float) -> float | None:
-    """Ratio of perfect-score trials to responded trials. None if file missing."""
-    if not trials_csv.exists():
-        return None
-    perfect = responded = 0
-    try:
-        with open(trials_csv, newline="", encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                if row.get("response_made") in ("True", "1"):
-                    responded += 1
-                    try:
-                        if float(row.get("feedback_score", 0)) >= max_score:
-                            perfect += 1
-                    except ValueError:
-                        pass
-    except Exception:
-        return None
-    return (perfect / responded) if responded > 0 else 0.0
+def _session_trials() -> int:
+    """Trials in a complete session; shorter or longer trials.csv files are left off the board."""
+    return S.N_TRIALS_PER_BLOCK * len(S.BLOCK_PHASES)
 
 
-def _load_all_accuracies(data_dir: Path, max_score: float) -> list[dict]:
-    entries = []
-    for sub_dir in sorted(data_dir.glob("sub-*")):
-        acc = _accuracy_from_csv(sub_dir / "trials.csv", max_score)
-        if acc is not None:
-            entries.append({"subject_id": sub_dir.name.replace("sub-", ""), "accuracy": acc})
-    return entries
+def _load_all_accuracies(data_dir: Path, stim: StimulusSet, subject_id: str) -> list[dict]:
+    """Earlier complete, compatible sessions (the current subject is added by the caller)."""
+    return load_leaderboard(stim, data_dir, _session_trials(), exclude=(subject_id,))
+
+
+def _accuracy_of(trials_csv: Path, stim: StimulusSet) -> float:
+    """The current subject's achievement rate; 0.0 if the file is missing."""
+    return achievement_rate(stim, read_trials(trials_csv) or [])
 
 
 def _rank_of(my_acc: float, entries: list[dict]) -> tuple[int, int]:
@@ -117,26 +110,18 @@ def run_ending(
     win: visual.Window,
     subject_id: str,
     total_score: float,
-    max_trial_score: float,
+    stim: StimulusSet,
     elapsed_seconds: float = 0.0,
 ) -> None:
-    """Show top-4 leaderboard by accuracy and highlight current subject's rank.
+    """Show top-4 leaderboard by achievement rate and highlight current subject's rank.
 
-    total_score     : sum of every trial score this session (shown only; the ranking uses accuracy).
-    max_trial_score : the single-trial score that counts as a "perfect" trial.
+    total_score : sum of every trial score this session (shown only; the ranking uses accuracy).
+    stim        : the session's tables; every trial's optimal score is recomputed from them.
     """
-    entries = _load_all_accuracies(DATA_DIR, max_trial_score)
+    entries = _load_all_accuracies(DATA_DIR, stim, subject_id)
 
-    my_acc = _accuracy_from_csv(
-        DATA_DIR / f"sub-{subject_id}" / "trials.csv", max_trial_score
-    ) or 0.0
-
-    for e in entries:
-        if e["subject_id"] == subject_id:
-            e["accuracy"] = my_acc
-            break
-    else:
-        entries.append({"subject_id": subject_id, "accuracy": my_acc})
+    my_acc = _accuracy_of(DATA_DIR / f"sub-{subject_id}" / "trials.csv", stim)
+    entries.append({"subject_id": subject_id, "accuracy": my_acc})
 
     sorted_entries = sorted(entries, key=lambda x: x["accuracy"], reverse=True)
     my_rank, total = _rank_of(my_acc, entries)
